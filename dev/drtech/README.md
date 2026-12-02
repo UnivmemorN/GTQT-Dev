@@ -28,7 +28,7 @@ python -B dev/drtech/build.py --historical @inputs --offline --clean build
 
 ## 验收边界
 
-该历史构建使用 [归档依赖锁](../../evidence/historical-workspace.lock.json) 的源码提交和所选组合的编译依赖。上游 `build` 通过了 Java 编译、资源处理与 `reobfJar`。生产文件为源码目录的 `build/libs/drtech-1.8.9.jar`，主类字节码版本为 52（Java 8）。协调脚本把提交、组合、输入摘要及成品哈希写入 `build/drtech-profile.json`。同一检出用于共服验收时，脚本会核对这份记录、当前依赖与传入的生产 JAR。上游 `test` 显示 `NO-SOURCE`。专服使用下述八月共用基线，DrTech 与 Pollution 的共存及机器行为仍待验证。
+该历史构建使用 [归档依赖锁](../../evidence/historical-workspace.lock.json) 的源码提交和所选组合的编译依赖。上游 `build` 通过了 Java 编译、资源处理与 `reobfJar`。生产文件为源码目录的 `build/libs/drtech-1.8.9.jar`，主类字节码版本为 52（Java 8）。协调脚本把提交、组合、输入摘要及成品哈希写入 `build/drtech-profile.json`。同一检出用于共服验收时，脚本会核对这份记录、当前依赖与传入的生产 JAR。上游 `test` 显示 `NO-SOURCE`。独立服务端使用下述八月共用基线，DrTech 与 Pollution 的共存及机器行为仍待验证。
 
 2026-11-12 使用已有 Gradle 缓存运行协调脚本 `--offline --clean build`，耗时 86 秒，执行 24 个任务。验收产物 SHA-256 为 `354b4b27a668600fd928422b45d8a7320cc35c3d62bfa1a56ed5adee734504a0`。此前普通构建生成的 JAR 哈希不同。入包时应记录所选文件的实际哈希，重新构建后脚本会输出新哈希。
 
@@ -38,9 +38,9 @@ python -B dev/drtech/build.py --historical @inputs --offline --clean build
 
 ## 与 SteamTech 共服
 
-2026-11-12 在仅监听回环地址的 Java 8 / Forge 14.23.5.2860 专服上，使用八月 GregTech 生产版、同基线编译的 DrTech 和 SteamTech，连续两次完成启动、新建世界、保存和正常停服。新世界 `level.dat` 的 FML ModList 实录 24 项，其中含 `gregtech`、`gtsteam`、`drtech`、`futuremc`、`gregtechfoodoption`、`modelloader`。验收读取了存档中的 ID 与版本。用于验收的所有 JAR 的 SHA-256 和完整模组清单见[此次结果](august-server.json)。
+2026-11-12 在仅监听回环地址的 Java 8 / Forge 14.23.5.2860 独立服务端上，使用八月 GregTech 生产版、同基线编译的 DrTech 和 SteamTech，连续两次完成启动、新建世界、保存和正常停服。新世界 `level.dat` 的 FML ModList 实录 24 项，其中含 `gregtech`、`gtsteam`、`drtech`、`futuremc`、`gregtechfoodoption`、`modelloader`。验收读取了存档中的 ID 与版本。用于验收的所有 JAR 的 SHA-256 和完整模组清单见[此次结果](august-server.json)。
 
-复跑前先按 SteamTech 环境说明构建并验证基础专服，以准备 GregTech 生产 JAR。下例使用另一份 worktree 放置八月编译依赖。两个构建脚本会核对源码与工具仓的提交，并检查索引和工作区中的已跟踪文件改动。请将 `$serverDir` 指向已接受 EULA 的空闲专用测试目录。可以使用仅含 `eula.txt` 的目录，也可以使用已有 `server.properties` 的测试服。目录名及白名单内容可自定。省略 `--server-dir` 时，脚本读取 SteamTech 环境 `.legacy-dev/settings.json` 的 `server_dir`。
+复跑前先按 SteamTech 环境说明构建并验证基础独立服务端，以准备 GregTech 生产 JAR。下例使用另一份 worktree 放置八月编译依赖。两个构建脚本会核对源码与工具仓的提交，并检查索引和工作区中的已跟踪文件改动。请将 `$serverDir` 指向已接受 EULA 的空闲专用测试目录。可以使用仅含 `eula.txt` 的目录，也可以使用已有 `server.properties` 的测试服。目录名及白名单内容可自定。省略 `--server-dir` 时，脚本读取 SteamTech 环境 `.legacy-dev/settings.json` 的 `server_dir`。
 
 ```powershell
 git -C ../GTQT-DrTech-1.12.2 worktree add --detach ../GTQT-DrTech-August e530bc957baa05437a3a6c17c6a7f5fe18cbe0bf

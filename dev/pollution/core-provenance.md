@@ -34,6 +34,6 @@ javap -public -s -classpath $candidate meowmel.gtqtcore.api.unification.material
 
 核对类内有名为 `Sunnarium` 的公开静态字段，其值可传入 GregTech 的 `Material` 参数。如果收到的是源码，先确认对应包名、字段声明、注册赋值和提交，再构建 JAR。[塔罗牌调用](https://github.com/GTQT/Pollution/blob/9ed70ed318c57e350cfcdf725c1eadda8f539789/src/main/java/meowmel/pollution/loaders/recipes/MagicIntegrationRecipes.java#L421-L429) · [神秘配方调用](https://github.com/GTQT/Pollution/blob/9ed70ed318c57e350cfcdf725c1eadda8f539789/src/main/java/meowmel/pollution/loaders/recipes/ThaumcraftRecipes.java#L53)
 
-本轮用当前 Pollution、十月喵呜版 GregTech 与七月 Core 重新执行了离线 `compileJava`。两处静态导入与两处使用共报四条诊断，均为找不到 `Sunnarium`。当前组合未生成新的 Pollution JAR，未运行该组合的专服。此前七月控制组在专服加载客户端 `IBakedModel` 的结果有单独记录。[构建命令与专服证据](README.md)
+本轮用当前 Pollution、十月喵呜版 GregTech 与七月 Core 重新执行了离线 `compileJava`。两处静态导入与两处使用共报四条诊断，均为找不到 `Sunnarium`。当前组合未生成新的 Pollution JAR，未运行该组合的独立服务端。此前七月控制组在独立服务端加载客户端 `IBakedModel` 的结果有单独记录。[构建命令与独立服务端证据](README.md)
 
-下一份候选应在独立检出中完成当前 Pollution 的完整构建、生产 JAR 加载、专服建档与保存，再将对应来源、哈希和结果写入 `pollutionCurrent`。七月历史组合继续使用自己的依赖。
+下一份候选应在独立检出中完成当前 Pollution 的完整构建、生产 JAR 加载、独立服务端建档与保存，再将对应来源、哈希和结果写入 `pollutionCurrent`。七月历史组合继续使用自己的依赖。

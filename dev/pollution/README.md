@@ -64,12 +64,12 @@ python -B dev/pollution/historical_build.py --source D:/GTQT-Pollution-July --st
 
 ## 7 月服启动结果
 
-2026-11-12 在 Java 8 和 Forge 14.23.5.2860 的隔离回环专服上实测。7 月 Core 的模组注解仅声明 GregTech，启动时还会加载 ModelLoadLib 的 `ModelLoadException`。按作者二进制补上该依赖后，专服进入物品注册。以下两组都在 Forge 报告 `Done` 前退出。
+2026-11-12 在 Java 8 和 Forge 14.23.5.2860 的隔离回环独立服务端上实测。7 月 Core 的模组注解仅声明 GregTech，启动时还会加载 ModelLoadLib 的 `ModelLoadException`。按作者二进制补上该依赖后，独立服务端进入物品注册。以下两组都在 Forge 报告 `Done` 前退出。
 
-| 专服使用的 GregTech | 首个实际阻塞 |
+| 独立服务端使用的 GregTech | 首个实际阻塞 |
 |---|---|
-| 与 Core 同提交的 7 月 JAR | Core 在 `CommonProxy.registerItems:189 → GTQTMetaItems.extraBehavior:545` 给数据存储棒添加 `DataRenderItemBehavior`。该类引用客户端渲染接口 `IBakedModel`，Forge 在专服侧拒绝加载。相同配置复验得到相同栈。[结果与依赖哈希](july-server.json) |
-| SteamTech 专服已验证的 8 月生产 JAR | Core 在更早的材料注册阶段从 `GTQTOrePrefix:58` 读取 GregTech 的 `MaterialIconType.oreLean`，抛出 `NoSuchFieldError`。[结果与依赖哈希](august-gt-server.json) |
+| 与 Core 同提交的 7 月 JAR | Core 在 `CommonProxy.registerItems:189 → GTQTMetaItems.extraBehavior:545` 给数据存储棒添加 `DataRenderItemBehavior`。该类引用客户端渲染接口 `IBakedModel`，Forge 在独立服务端拒绝加载。相同配置复验得到相同栈。[结果与依赖哈希](july-server.json) |
+| SteamTech 独立服务端已验证的 8 月生产 JAR | Core 在更早的材料注册阶段从 `GTQTOrePrefix:58` 读取 GregTech 的 `MaterialIconType.oreLean`，抛出 `NoSuchFieldError`。[结果与依赖哈希](august-gt-server.json) |
 
 七月 JAR 的文件名和 `mcmod.info` 将 Pollution 标为 1.9.0，Forge 启动日志实际显示 `pollution 0.0.1-beta`，同批 Core 显示 `gtqtcore 1.9.0`。这是 Pollution 的 `@Mod` 注解指定的运行时版本。[上游声明](https://github.com/GTQT/Pollution/blob/d1611ce5dec0eac71c2d68cc86975db86c2e3112/src/main/java/meowmel/pollution/Pollution.java#L37-L47)
 

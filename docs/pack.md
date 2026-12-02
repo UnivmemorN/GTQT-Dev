@@ -31,7 +31,7 @@ Forge 也能从类注解注册模组。缺少 `mcmod.info` 的 JAR 可能正常�
 
 另一次试验在 1.8.8 清单上换入 1.9 的 GregTech、SteamTech 构建件及配套依赖。该候选同样遇到 AE 重复。只在这份候选里移走 rv6 后，Forge 报告 12 项未满足的版本要求，包括旧 GTQT-Core 要求 GregTech ≥2.9.0-beta、旧 GCYM 要求 ≥2.9.0-188，以及 BogoSorter 和 ModularUI 的版本范围冲突。此候选未进入主世界。维护者的旧审计在 `legacy-build/distribution/legacy-real-forge-audit.json`，原始清单的崩溃记录在 `legacy-build/runtime/runs/source-lock-188-control/instance/crash-reports/`。
 
-十月 GT 的联机候选保留 AE2 UEL 0.56.7，纳入七月 Core、兼容分支 Pollution、SteamTech 和 DrTech。可从锁重新组装客户端和专服，在新世界复跑首次加入、保存、关服及重启重连。原 189 项的每个取舍及 12 条 Forge 诊断均可独立查阅。[组装与验收入口](../dev/pack/README.md) · [189 个文件](../evidence/pack19-manifest-audit.json) · [12 条依赖诊断](../dev/pack/manifest-dependency-audit.json)
+十月 GT 的联机候选保留 AE2 UEL 0.56.7，纳入七月 Core、兼容分支 Pollution、SteamTech 和 DrTech。可从锁重新组装客户端和独立服务端，在新世界复跑首次加入、保存、关服及重启重连。原 189 项的每个取舍及 12 条 Forge 诊断均可独立查阅。[组装与验收入口](../dev/pack/README.md) · [189 个文件](../evidence/pack19-manifest-audit.json) · [12 条依赖诊断](../dev/pack/manifest-dependency-audit.json)
 
 ## AE 和太空模组的联调组合
 
@@ -39,10 +39,10 @@ Forge 也能从类注解注册模组。缺少 `mcmod.info` 的 JAR 可能正常�
 | --- | --- | --- |
 | GTQTSpace 1.8.7 | 公开源码使用 GTCEm 2.9.0-185、Core 1.8.5、SteamTech/GCYM/GTFO/Supercritical 1.8.4、AE2 UEL 0.56.6 和 ModularUI 2.5.0-rc4。作者发布页可取 1.8.7 JAR。 | 先复现历史运行环境。要进入 1.9 候选，还需确认兼容源码或制品，并实测依赖注册和维度加载。 |
 | PrismPlan 1.9.0 | 作者仓库存有 GTCEm 2.9.0-190、AE2 v1.0.5-gtqt（ID `appliedenergistics2`）、AE2FC 2.7.10 和 NAE2 1.9.0。构建使用 ModularUI 3.0.7。 | 使用这四个实际依赖单独启动，验证 AE 网络和相关多方块。 |
-| ApplyGray 1.0.0 | 主工程以 Java 25 为编译目标，使用 Cleanroom 0.5.14-alpha。它指定 GTCEm 1.9.0、AE2 Supergiant 1.1.0（ID `ae2`）和作者的 `structurelib-1.0.0.jar`。 | 使用独立的 Cleanroom/Java 25 实例。Supergiant 正式 JAR 可取。仍需取得匹配的 `meowmel.structurelib`，然后实编 ApplyGray，验证物品、网络和专服同步。 |
+| ApplyGray 1.0.0 | 主工程以 Java 25 为编译目标，使用 Cleanroom 0.5.14-alpha。它指定 GTCEm 1.9.0、AE2 Supergiant 1.1.0（ID `ae2`）和作者的 `structurelib-1.0.0.jar`。 | 使用独立的 Cleanroom/Java 25 实例。Supergiant 正式 JAR 可取。仍需取得匹配的 `meowmel.structurelib`，然后实编 ApplyGray，验证物品、网络和独立服务端同步。 |
 
 GTQTSpace 1.8.7 的正式文件 SHA-256 为 `b21025fa17dd7347534dec686771d2e238ab8fa3b54ccb4db12e43d9856bc3e1`。在核对的上游分支、发布和 CurseForge 文件中尚未找到 GTQTSpace 1.9。[构建依赖](https://github.com/GTQT/GTQTSpace/blob/0e3110f7b9801da60358c1ac6a1dcdb10821edeb/build.gradle#L134-L147) · [作者文件列表](https://www.curseforge.com/minecraft/mc-mods/gtqtspace/files/all)
 
 PrismPlan 留存的 AE2 v1.0.5-gtqt JAR 的 SHA-256 为 `36ae14312ab08944c646bf31ee3d5612b7d011fa792db0153e8a7b3bd8d22ec0`。ApplyGray 对应的 Supergiant 1.1.0 正式文件为 `1f15fcda479f6b6a15e0640e0bf0f8a86e88c08c2bbd20e63b4145ea7e5efe26`，其中 3,108 个 AE 项目类均为 Java 25 字节码。[PrismPlan 留存依赖](https://github.com/GTQT/PrismPlan/tree/8dbed095e346ac421f263a1a95ffccbed859543d/libs) · [ApplyGray 依赖文件名](https://github.com/GTQT/ApplyGray/blob/413a9ddd7897f420dd0077604f4777fc3603f85e/gradle.properties#L28-L31) · [主代码编译目标](https://github.com/GTQT/ApplyGray/blob/413a9ddd7897f420dd0077604f4777fc3603f85e/build.gradle#L282-L285) · [StructureLib 的接口来源](https://github.com/GTQT/ApplyGray/blob/413a9ddd7897f420dd0077604f4777fc3603f85e/docs/AE2-GTIntegration-移植说明.md#L54-L66) · [Supergiant 正式文件](https://www.curseforge.com/minecraft/mc-mods/applied-energistics-2-supergiant/files/9342033)
 
-合并候选时，先锁定一种 AE 实现和相匹配的附属，依次运行重复检查、目标专服建档与正常停服、客户端加入、网络存取和存档重启。把通过的模组哈希、加载器、Java 及配置写入同一份候选清单，再交给整合包仓库打包。
+合并候选时，先锁定一种 AE 实现和相匹配的附属，依次运行重复检查、目标独立服务端建档与正常停服、客户端加入、网络存取和存档重启。把通过的模组哈希、加载器、Java 及配置写入同一份候选清单，再交给整合包仓库打包。

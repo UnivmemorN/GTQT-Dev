@@ -37,7 +37,7 @@ python -B dev/pack/manifest_addons.py --historical visualores --work ../build-vi
 
 ## 复核 VisualOres 矿脉存档
 
-`verify.py` 分别在创建世界的专服和重载该世界的专服退出后保存主世界 `data/visualores.dat`。使用与任务审计相同的 Python 3.11+、nbtlib 2.0.4 环境，传入该次验收的结果目录即可复查。
+`verify.py` 分别在创建世界的独立服务端和重载该世界的独立服务端退出后保存主世界 `data/visualores.dat`。使用与任务审计相同的 Python 3.11+、nbtlib 2.0.4 环境，传入该次验收的结果目录即可复查。
 
 ```powershell
 python -B dev/pack/vein_audit.py --run ../checks/<run-id> --output ../checks/vein-comparison.json

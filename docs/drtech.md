@@ -16,7 +16,7 @@ Future MC / BogoSorter 冲突分析：[Future MC 的两个实现与 BogoSorter �
 
 ## 已验证（改名前 baseline / 已放弃的改名 spike）
 
-> 生产专服的 179 mods 验证用的是改名 spike（`drtechfuturemc`），该方案已放弃；它只证明“改名后可以启动”，不代表当前 cropQT 方向。当前方向仍需重新构建 cropQT 并验证。
+> 生产独立服务端的 179 mods 验证用的是改名 spike（`drtechfuturemc`），该方案已放弃；它只证明“改名后可以启动”，不代表当前 cropQT 方向。当前方向仍需重新构建 cropQT 并验证。
 
 - `build` 通过；产物 `drtech-1.8.9.jar`，SHA-256 `6336c89f89a03253233131994c2fff7d9828242af9655282f68e42da110e44cd`
 - dev `runClient`：40 个 mod 加载到主菜单；`runServer`：38 个 mod，`Done (1.487s)` 后正常停服
@@ -35,7 +35,7 @@ Future MC / BogoSorter 冲突分析：[Future MC 的两个实现与 BogoSorter �
 | `uti_golem` 战利品表引用不存在的物品 | `assets/drtech/loot_tables/entities/uti_golem.json` 的 `gregtech:meta_block_compressed_1531` | JEI MobInfo 插件加载时 `JsonSyntaxException`；掉落表无法解析 | 改成有效物品/`set_data` 形式或删除该 pool |
 | LootGames 音效缺失 | `sounds.json` 的 `gol_*`/`ms_*`/`bomb_activated` 引用的 `sounds/lootgames/*.ogg` 不存在 | 对应事件无声音 | 补 ogg 或删条目 |
 | 部分音效事件缺 `sounds.json` 条目 | `plasma_charge_sound`、`laser_bullet_shoot`、`lighter_place`、`plasma_launch`（ogg 文件存在） | 事件无声音 | 补 `sounds.json` 条目 |
-| GT 无效配方日志 | 客户端 18 条：`LaserBending.init`、`BinneRecipes.init`、`MachineRecipes.load`、`CraftingRecipes.load`；专服当前复现 1 条 extractor | GT 记录 `Invalid recipe ...` 堆栈，不影响启动 | 逐条按 recipe map 与 DrTech 栈定位并修正/加 guard |
+| GT 无效配方日志 | 客户端 18 条：`LaserBending.init`、`BinneRecipes.init`、`MachineRecipes.load`、`CraftingRecipes.load`；独立服务端当前复现 1 条 extractor | GT 记录 `Invalid recipe ...` 堆栈，不影响启动 | 逐条按 recipe map 与 DrTech 栈定位并修正/加 guard |
 | `modelloader` 缺模型/贴图 | 依赖 `modelloader-1.0.0`：`multiblock_controller`、`textures/block/tree.png` | 日志报错，非 DrTech 资源 | 上游处理或忽略 |
 | 级联世界生成、`Potentially Dangerous alternative prefix` | GT/DrTech 加载新区块；GT 对附属注册 meta item 前缀的提示 | 日志噪音 | 可在 `forge.cfg` 关闭级联日志；前缀提示无害 |
 
@@ -65,11 +65,11 @@ python -B dev/drtech/build.py --historical --source <DrTech-worktree> --steam-en
   --state work/gtqt19-drtech-new --gradle-home D:\GTSteam-1.12.2\.legacy-dev\gradle --offline compileJava
 ```
 
-dev 客户端/专服：
+dev 客户端/独立服务端：
 
 ```powershell
 python -B work/gtqt19-drtech-new/run_client.py <DrTech-worktree> work/gtqt19-drtech-new/runclient-console.log
 python -B work/gtqt19-drtech-new/run_server.py <DrTech-worktree> work/gtqt19-drtech-new/runserver-console.log
 ```
 
-判断非阻断问题是否修复：对比 `run/logs/latest.log` 中 `[FML.TEXTURE_ERRORS]`、`Invalid recipe for recipe map`、`JsonSyntaxException` 的条目数；贴图类问题以客户端日志为准，专服不报。
+判断非阻断问题是否修复：对比 `run/logs/latest.log` 中 `[FML.TEXTURE_ERRORS]`、`Invalid recipe for recipe map`、`JsonSyntaxException` 的条目数；贴图类问题以客户端日志为准，独立服务端不报。

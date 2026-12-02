@@ -8,13 +8,13 @@
 
 ## 与 GTQT-Dev 的兼容性
 
-在 `pack19Candidate` 的隔离副本中，5 月原始源码的 Java 和资源均与提交逐文件比对。用十月 GT、ModularUI 3.1.5 和 Forge 2860 编译重混淆后，原件 SHA-256 为 `18999384e4a290df13c171d0326313793be236267f610aa9e3e27813d204d9de`。专服在 QuantumHue 初始化时抛出 `That channel is already registered`。Wiki 占用了七月 Core 已登记的 `gtqtcore` 网络频道，服务端未能开放联机。[频道注册](https://github.com/GTQT/QuantumHue-Visualizer/blob/4367435ade4c4707553a3eaa02969f81c8c9c254/src/main/java/meowmel/quantumhue/network/PacketHandler.java#L14-L20)
+在 `pack19Candidate` 的隔离副本中，5 月原始源码的 Java 和资源均与提交逐文件比对。用十月 GT、ModularUI 3.1.5 和 Forge 2860 编译重混淆后，原件 SHA-256 为 `18999384e4a290df13c171d0326313793be236267f610aa9e3e27813d204d9de`。独立服务端在 QuantumHue 初始化时抛出 `That channel is already registered`。Wiki 占用了七月 Core 已登记的 `gtqtcore` 网络频道，服务端未能开放联机。[频道注册](https://github.com/GTQT/QuantumHue-Visualizer/blob/4367435ade4c4707553a3eaa02969f81c8c9c254/src/main/java/meowmel/quantumhue/network/PacketHandler.java#L14-L20)
 
-只把频道改为 `qh_wiki` 后，专服在下一阶段因缺少 `SimpleBlurHandler` 退出。其原因是 QuantumHue 在两端都注册了模糊、物品提示和群系信息三个客户端监听器。此外，历史版本的外观集成还会调用候选包 The One Probe 中缺失的 `Config.isJadeTheme()`。[初始化源码](https://github.com/GTQT/QuantumHue-Visualizer/blob/4367435ade4c4707553a3eaa02969f81c8c9c254/src/main/java/meowmel/quantumhue/QuantumHue.java#L65-L70) · [The One Probe 集成](https://github.com/GTQT/QuantumHue-Visualizer/blob/4367435ade4c4707553a3eaa02969f81c8c9c254/src/main/java/meowmel/quantumhue/LateMixin.java#L14-L18)
+只把频道改为 `qh_wiki` 后，独立服务端在下一阶段因缺少 `SimpleBlurHandler` 退出。其原因是 QuantumHue 在两端都注册了模糊、物品提示和群系信息三个客户端监听器。此外，历史版本的外观集成还会调用候选包 The One Probe 中缺失的 `Config.isJadeTheme()`。[初始化源码](https://github.com/GTQT/QuantumHue-Visualizer/blob/4367435ade4c4707553a3eaa02969f81c8c9c254/src/main/java/meowmel/quantumhue/QuantumHue.java#L65-L70) · [The One Probe 集成](https://github.com/GTQT/QuantumHue-Visualizer/blob/4367435ade4c4707553a3eaa02969f81c8c9c254/src/main/java/meowmel/quantumhue/LateMixin.java#L14-L18)
 
 五月实验补丁将 Wiki 移到独立频道，把三个视觉监听器限于物理客户端，并按当前 The One Probe 是否提供主题接口来启用皮肤。神秘时代的客户端集成独立注册。实验件 SHA-256 为 `6ab64338e282e512c6ca53d58e7b3c1cfebd9250c18d3e9876613aff170ac457`。从固定源码和补丁在新目录离线重建后，JAR 的 110 项文件内容逐项一致，其中含 73 个类。[验收所用源码补丁](../dev/pack/quantumhue-may-wiki.patch)
 
-实测使用完整候选包的隔离副本，两端各加入同一实验件。普通玩家关闭入服公告后执行 `/wiki`，客户端收到一个 `ShowWikiPacket`，读取了 8 个“Wiki 编写指南”页面，欢迎页排出 22 行。两轮与 JAR 逐项比对的 9 个 JSON 含索引和 8 页正文。专服保存后，第二对独立进程读回同一世界和玩家，再次执行命令得到相同结果。两轮双方均正常退出。五月版的验收范围是命令、通信、内置示例和读档重连。[双端验收记录](../evidence/quantumhue-may-wiki.json)
+实测使用完整候选包的隔离副本，两端各加入同一实验件。普通玩家关闭入服公告后执行 `/wiki`，客户端收到一个 `ShowWikiPacket`，读取了 8 个“Wiki 编写指南”页面，欢迎页排出 22 行。两轮与 JAR 逐项比对的 9 个 JSON 含索引和 8 页正文。独立服务端保存后，第二对独立进程读回同一世界和玩家，再次执行命令得到相同结果。两轮双方均正常退出。五月版的验收范围是命令、通信、内置示例和读档重连。[双端验收记录](../evidence/quantumhue-may-wiki.json)
 
 6 月 8 日带 W 快捷键和电力高炉 3D 预览的版本，用作者当日所带 GT 可编出运行 JAR（SHA-256 为 `f886d016d929acca3f5944299c41ce52b96f4e30dfdf49b067ae6590246bc889`）。换成候选包的十月 GT，多方块预览出现 7 条编译错误，涉及 `BlockPatternTemplate`、`MultiblockState`、`PatternMatchContext` 和 `TraceabilityPredicate` 四个旧类型。这个版本需适配结构预览才能在十月组合上验收。[多方块预览源码](https://github.com/GTQT/QuantumHue-Visualizer/blob/bb58d114a59d36ef9f78d98f96f9e9439b12dbf9/src/main/java/meowmel/quantumhue/wiki/gregtech/MultiblockPreviewRenderer.java)
 

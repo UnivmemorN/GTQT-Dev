@@ -25,7 +25,7 @@
 
 ## 已验证
 
-- 专服启动：
+- 独立服务端启动：
 
 ```text
 Done (4.218s)! For help, type "help" or "?"
