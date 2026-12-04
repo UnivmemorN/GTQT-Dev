@@ -16,7 +16,7 @@
       "modIds": [
         "gtsteam"
       ],
-      "note": "独立构建与隔离专服工具",
+      "note": "独立构建与隔离独立服务端工具",
       "extraRevs": [
         "2ce5e1e8b9423ea33a0d71f1c123e909053b0e0e"
       ]
