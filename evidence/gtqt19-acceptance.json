@@ -1,16 +1,16 @@
 {
   "profile": "gtqt19",
-  "testedOn": "2026-11-19",
+  "testedOn": "2026-12-07",
   "minecraft": "1.12.2",
   "forge": "14.23.5.2860",
   "java": "1.8.0_512",
   "runtimeCounts": {
-    "server": 29,
-    "client": 30
+    "server": 28,
+    "client": 29
   },
   "runtimeSetSha256": {
-    "server": "59bcb37a2c7f9f1313c75125de37bf39255384e54f621da1f49d69141d11b7bf",
-    "client": "a48969efe236e22606a1e60a903dc14b0e15bcc290cd3282c677b8012de321b5"
+    "server": "59034e2138513cc17b258fa9e04938abc977b90f20b3dbb01510160f0a3f5178",
+    "client": "8f310bc5ba6206f821914349d7192152505f2260d293813fdecb601a759a5463"
   },
   "digestAlgorithm": "SHA-256 over all production entries on each side, sorted by filename in Unicode code point order; concatenate UTF-8(filename), one NUL byte, ASCII(lowercase SHA-256 hex), one LF per entry.",
   "passed": true,
@@ -20,7 +20,7 @@
     "serverSaveAndStop": true,
     "serverRestartSameWorld": true,
     "samePlayerRejoin": true,
-    "worldFilesVerifiedBeforeReload": 59,
+    "worldFilesVerifiedBeforeReload": 61,
     "serverExitCodes": [
       0,
       0
@@ -33,14 +33,17 @@
       100,
       100
     ],
-    "clientMissingWorldIds": {}
+    "clientMissingWorldIds": {
+      "create": {},
+      "reload": {}
+    }
   },
   "galaxySpaceTitleScreen": {
     "suppressedBy": "gtqtgalaxy",
     "repoRev": "dd05e3379b2032258dec517ac97e32e7097999c6",
     "mechanism": "client/ClientProxy.preInit sets GSConfigCore.enableNewMenu to false after GalaxySpace loads its configuration; no GalaxySpace config file is shipped."
   },
-  "scope": "已验收 Forge 专服与客户端开发组合的建档、联机、保存重启与复登：新版 GTQTCore、喵呜版 GregTech、SteamTech、QuantumHue、Pollution，再加上 GTQTGalaxy 1.9.0（含 dd05e337 的标题界面修复）与 Galacticraft Legacy 4.0.7 / AsmodeusCore / GalaxySpace 2.2.0 双端全量加载。GalaxySpace 自定义标题界面由 GTQTGalaxy 在运行时代码中关闭，客户端回到 GUI 主菜单系并正常退出。",
+  "scope": "组织仓当前制品的 Forge 独立服务端与客户端开发组合。已验收建档、联机、保存重启和同档复登。",
   "registeredMods": {
     "minecraft": "1.12.2",
     "mcp": "9.42",
@@ -60,43 +63,49 @@
     "thaumcraft": "6.1.BETA26",
     "botania": "r1.10-364",
     "codechickenlib": "3.2.3.358",
+    "modularui": "3.1.5",
     "theoneprobe": "1.4.29",
+    "gregtech": "2.0.0",
+    "gtqtcore": "2.0.0",
+    "drtech": "1.8.9",
+    "qtfuturemc": "1.0.0",
     "extrabotany": "60",
     "ftblib": "5.4.7.2",
     "itemfilters": "1.0.4.2",
     "ftbquests": "1202.9.0.15",
     "ftbmoney": "1.2.0.47",
     "galaxyspace": "2.2.0",
-    "modularui": "3.1.5",
-    "gregtech": "1.9.0",
-    "gregtechfoodoption": "1.9.0",
-    "gtqtcore": "1.9.0",
     "gtqtgalaxy": "1.9.0",
-    "gtsteam": "0.0.1-beta",
     "modelloader": "1.0.0",
     "pollution": "0.0.1-beta",
     "quantumhue": "1.1.0"
   },
   "rawReceipts": {
-    "result": {
-      "path": "work/gtqt19-galaxy-acceptance/runs/gtqt19-galaxy-modsuppress-20261118-190714-975719/result.json",
-      "sha256": "2d3c70f0ed4697fe4931f269a928f095274f1780cd69e9859a4e823376bf61d6"
-    },
     "serverCreateLog": {
-      "path": "work/gtqt19-galaxy-acceptance/runs/gtqt19-galaxy-modsuppress-20261118-190714-975719/create.log",
-      "sha256": "eb28c007aab60055b584322b51332cf700628e186a10554f6b66d95f7bddf1b8"
+      "path": "work/refresh-1207/verification/dev-forge-20261207-233651-462931/create.log",
+      "sha256": "e7705cf1cb86a63d8a6fdbff0ca972b7fbeee321a774705448ef0c533c4aabe6"
     },
     "serverReloadLog": {
-      "path": "work/gtqt19-galaxy-acceptance/runs/gtqt19-galaxy-modsuppress-20261118-190714-975719/reload.log",
-      "sha256": "2c77ab123a5af8b868f52a3bc0f87a67d878bfdf4c63d90d7c3e674a3b7447a7"
+      "path": "work/refresh-1207/verification/dev-forge-20261207-233651-462931/reload.log",
+      "sha256": "d18f6d808c5734661272c1cf291b5ff06fd984fc98866ea49d6836bde7bed387"
     },
     "clientCreate": {
-      "path": "work/gtqt19-galaxy-acceptance/runs/gtqt19-galaxy-modsuppress-20261118-190714-975719/client-create/client-result.json",
-      "sha256": "95a461d327cbbc1295d5ce464b6e78f7a4f0e1e7360e0563b29ce00f7a9891ea"
+      "path": "work/refresh-1207/verification/dev-forge-20261207-233651-462931/client-create/client-result.json",
+      "sha256": "82e4cddd467df0fad1ce6af89ac15f00732d29735e785acd54afd8baa5017271"
     },
     "clientReload": {
-      "path": "work/gtqt19-galaxy-acceptance/runs/gtqt19-galaxy-modsuppress-20261118-190714-975719/client-reload/client-result.json",
-      "sha256": "0de5efacee8115f50ad6edce1c0eb092229eefcc9f87cea19f238046e1160377"
+      "path": "work/refresh-1207/verification/dev-forge-20261207-233651-462931/client-reload/client-result.json",
+      "sha256": "451dd596d77ae05f0695dad149e25dc6b578d1a262da6ce451eb34bc393b4aa5"
+    },
+    "fullResult": {
+      "path": "work/refresh-1207/verification/dev-forge-20261207-233651-462931/result.json",
+      "sha256": "ca289478e9931f855f85c93211a157d62f08132d9dc2b707a1a8863b1acf3b81"
+    },
+    "sourceBuilds": {
+      "path": "work/refresh-1207/upstream.json",
+      "sha256": "ac8575d0c80e6b017260aba027f5a37fc49be815fff62f28df8312d7b738b3c1"
     }
-  }
+  },
+  "verificationSha256": "ca289478e9931f855f85c93211a157d62f08132d9dc2b707a1a8863b1acf3b81",
+  "upstreamBuildReceiptSha256": "ac8575d0c80e6b017260aba027f5a37fc49be815fff62f28df8312d7b738b3c1"
 }

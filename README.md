@@ -17,14 +17,14 @@ python -B tools/workspace.py checkout pollution
 
 ## 当前可以复现什么
 
-Forge 14.23.5.2860、Java 8 的开发组合包含新版 GTQTCore、喵呜版 GregTech、QuantumHue、Pollution 和 GTQTGalaxy，以及 Galacticraft Legacy 4.0.7 / AsmodeusCore 1.0.2 / GalaxySpace 2.2.0 三项太空依赖。独立服务端 29 个生产 JAR、客户端 30 个，已实测建档、客户端首次入服、保存停服、重启并重新进入同一存档。锁内逐端记录文件名与 SHA-256。检查实际实例时，把下面的路径换成该实例的生产模组目录：
+Forge 14.23.5.2860、Java 8 的开发组合包含新版 GTQTCore、喵呜版 GregTech、DrTech（含已并入的食品线）、QuantumHue、Pollution 和 GTQTGalaxy，以及 Galacticraft Legacy 4.0.7 / AsmodeusCore 1.0.5 / GalaxySpace 2.2.0 三项太空依赖。独立服务端 28 个生产 JAR、客户端 29 个，已实测建档、客户端首次入服、保存停服、重启并重新进入同一存档。锁内逐端记录文件名与 SHA-256。检查实际实例时，把下面的路径换成该实例的生产模组目录：
 
 ```powershell
 python -B tools/workspace.py check-mods server work/gtqt19/server/mods
 python -B tools/workspace.py check-mods client work/gtqt19/client/mods
 ```
 
-新版整包候选以这套双端组合为起点，按 1.8.8 清单分批加入模组，并单独验收脚本、任务和配置。实际纳入的文件、逐批联机记录及阻断见[新版整包组装与验收](docs/gtqt19-pack.md)。
+新版整包候选以这套双端组合为起点。安装 AE2 Supergiant、SatisMC 和 StructureLib 的 Java 25 整包环境见[当前全包运行状态](docs/gtqt19-full-pack-status.md)。Forge 整包的组装来源和分批验收见[新版整包组装与验收](docs/gtqt19-pack.md)。
 
 ## 已退役的七月兼容版
 

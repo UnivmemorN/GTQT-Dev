@@ -2,13 +2,12 @@
 
 从 GTQT 组织的 Pollution 工作树开发，使用 GTQT-Dev 活动锁中的 Core 和 GregTech。现行构建入口会校验本地 Gradle 依赖的 SHA-256，再调用该工作树的 Gradle Wrapper。工作分支可以有未提交的源码修改。[项目开发入口](../../README.md) · [依赖锁](../../workspace.lock.json)
 
-在协调仓根目录运行。先准备 SteamTech 的 Forge 1.12.2 工具链、JDK 8/16/17 和 Gradle 缓存。将已核验的服务端模组目录中以下五个 JAR 放入 Pollution 工作树的 `libs/`，保持原文件名：
+在协调仓根目录运行。先准备 SteamTech 的 Forge 1.12.2 工具链、JDK 8/16/17 和 Gradle 缓存。将已核验的服务端模组目录中以下四个 JAR 放入 Pollution 工作树的 `libs/`，保持原文件名：
 
-- `gtqtcore-1.9.0.jar`
-- `gregtech-gtqt-1.12.2-1.9.0.jar`
-- `gregtechfoodoption-gtqt-1.12.2-1.9.0.jar`
+- `gtqtcore-2.0.0.jar`
+- `gregtech-meowmel-1.12.2-2.0.0.jar`
+- `drtech-1.8.9.jar`
 - `modelloader-1.0.0.jar`
-- `gtsteam-1.9.0.jar`
 
 ```powershell
 python -B tools/workspace.py checkout pollution

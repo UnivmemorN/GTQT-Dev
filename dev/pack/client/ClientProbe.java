@@ -37,15 +37,15 @@ public final class ClientProbe {
     public void verifyWoodEntries(FMLLoadCompleteEvent event) throws Exception {
         loadComplete = true;
         if (Boolean.getBoolean("gtqt.probe.joinOnly")) return;
-        if (!Loader.isModLoaded("biomesoplenty") || !Loader.isModLoaded("gregtechfoodoption")) return;
-        Method getter = Class.forName("gregtechfoodoption.integration.bop.BiomesOPlentyWoodRecipe")
+        if (!Loader.isModLoaded("biomesoplenty") || !Loader.isModLoaded("drtech")) return;
+        Method getter = Class.forName("com.drppp.drtech.intergations.bop.FoodBiomesOPlentyWoodRecipe")
                 .getDeclaredMethod("getDefaultEntries");
         getter.setAccessible(true);
         List<?> entries = (List<?>) getter.invoke(null);
         String[] species = {"sacred_oak", "cherry", "umbran", "fir", "ethereal", "magic", "mangrove", "palm",
                 "redwood", "willow", "pine", "hellbark", "jacaranda", "mahogany", "ebony", "eucalyptus"};
         String[] fields = {"log", "planks", "slab", "stairs", "fenceGate", "fence", "door", "boat"};
-        if (entries.size() != species.length) throw new IllegalStateException("Incomplete GTFO BOP species registry");
+        if (entries.size() != species.length) throw new IllegalStateException("Incomplete DrTech BOP species registry");
         for (int i = 0; i < species.length; i++) {
             Object entry = entries.get(i);
             String wood = species[i];
@@ -60,7 +60,7 @@ public final class ClientProbe {
                 if (!("biomesoplenty:" + ids[j]).equals(String.valueOf(name)) ||
                         (int) stack.getClass().getMethod("func_77960_j").invoke(stack) != metadata[j] ||
                         (int) stack.getClass().getMethod("func_190916_E").invoke(stack) != 1)
-                    throw new IllegalStateException("Bad GTFO BOP stack " + wood + " " + fields[j] + ": " + stack);
+                    throw new IllegalStateException("Bad DrTech BOP stack " + wood + " " + fields[j] + ": " + stack);
             }
         }
         System.out.println("GTQT_BOP_WOOD_OK species=16 registeredStacks=128");
@@ -92,7 +92,7 @@ public final class ClientProbe {
                 }
             }
         }
-        if (Boolean.getBoolean("gtqt.probe.joinOnly") && !connectAttempted && loadComplete
+        if (Boolean.getBoolean("gtqt.probe.joinOnly") && !connectAttempted && loadComplete && !returningToMenu
                 && minecraft.getField("field_71441_e").get(mc) == null
                 && minecraft.getField("field_71439_g").get(mc) == null) {
             String guiName = gui == null ? "null" : gui.getClass().getName();

@@ -19,8 +19,9 @@ def verify_inputs(source, lock):
         f"https://github.com/{repo}", f"git@github.com:{repo}", f"ssh://git@github.com/{repo}",
     }
     remotes = subprocess.check_output(["git", "-C", source, "remote", "-v"], text=True)
-    fetch_urls = {line.split()[1].casefold().rstrip("/").removesuffix(".git")
-                  for line in remotes.splitlines() if line.endswith("(fetch)")}
+    fetch_urls = {parts[1].casefold().rstrip("/").removesuffix(".git")
+                  for line in remotes.splitlines()
+                  if len(parts := line.split()) >= 3 and parts[2] == "(fetch)"}
     if not urls.intersection(fetch_urls):
         raise ValueError(f"Expected a checkout with a GitHub remote for {repo} at {source}")
 

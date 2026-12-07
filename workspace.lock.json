@@ -5,42 +5,37 @@
   "repositories": {
     "gregtech": {
       "repo": "GTQT/GregTech",
-      "rev": "c44ca6546e19fd2aa9844629bb53f9b983a41577",
+      "rev": "e1a6b07b77d0016cea487b28445b43efe1d69b57",
       "modIds": [
         "gregtech"
       ],
-      "productionJar": "gregtech-gtqt-1.12.2-1.9.0.jar"
+      "productionJar": "gregtech-meowmel-1.12.2-2.0.0.jar",
+      "pullRequest": 5
     },
     "gtqtcore": {
       "repo": "GTQT/GTQTCore",
-      "rev": "2687697ed824bacfb41ea03e23cec8ea27d1090e",
+      "rev": "1b2edbf7d550202d82962df3a4ca652f888481d0",
       "modIds": [
         "gtqtcore"
       ],
-      "productionJar": "gtqtcore-1.9.0.jar",
-      "pullRequest": 13
+      "productionJar": "gtqtcore-2.0.0.jar"
     },
     "quantumhue": {
       "repo": "GTQT/QuantumHue-Visualizer",
-      "rev": "0fa82071f1ca9012414af43a5db622715fee0771",
+      "rev": "450fd580adb436d5bef2c3cdee9ffed8642cccf8",
       "modIds": [
         "quantumhue"
       ],
-      "productionJar": "quantumhue-1.1.0.jar",
-      "pullRequest": 8
+      "productionJar": "quantumhue-1.1.0.jar"
     },
     "pollution": {
       "repo": "GTQT/Pollution",
-      "rev": "2d7aeb7fc9c13fe458a714389d0f6cd0c786f1f0",
+      "rev": "2a5b1c95644d190c945ae850ef878bfd135bf2a2",
       "modIds": [
         "pollution"
       ],
       "productionJar": "Pollution-1.9.0.jar",
-      "pullRequest": 72,
-      "extraRevs": [
-        "c9f4c3bc22b3e5139a1f16cf8a2443b903b7b9c0"
-      ],
-      "note": "rev 是实测 JAR 的构建提交。extraRevs 中的后续提交仅新增停用配方清单。"
+      "pullRequest": 94
     },
     "gtqtgalaxy": {
       "repo": "GTQT/GTQTGalaxy",
@@ -49,6 +44,16 @@
         "gtqtgalaxy"
       ],
       "productionJar": "gtqtgalaxy-1.9.0.jar"
+    },
+    "drtech": {
+      "repo": "GTQT/DrTech",
+      "rev": "da66ec8477cba5869a5e362ea003f29b8a74f388",
+      "modIds": [
+        "drtech",
+        "qtfuturemc"
+      ],
+      "productionJar": "drtech-1.8.9.jar",
+      "pullRequest": 30
     }
   },
   "artifacts": {
@@ -136,20 +141,6 @@
       "sha256": "a2b90ebdff7654b6f7f5e0991a6c01cd350d885f5d728fbdc2d6ba7168c4fd71",
       "url": "https://www.cursemaven.com/curse/maven/galaxy-space-addon-for-galacticraft-238770/7005609/galaxy-space-addon-for-galacticraft-238770-7005609.jar"
     },
-    "gtSteam": {
-      "filename": "gtsteam-1.9.0.jar",
-      "size": 741294,
-      "sha256": "9f02c92878f91c113cc3edc2dc3c40ed0161edc731f2558a7ec1cfad07bd18ad",
-      "url": "https://raw.githubusercontent.com/GTQT/Pollution/d1611ce5dec0eac71c2d68cc86975db86c2e3112/libs/gtsteam-1.9.0.jar",
-      "provenance": "作者随依赖仓库提供的原始 JAR；源码构建提交待核对。"
-    },
-    "gtfo": {
-      "filename": "gregtechfoodoption-gtqt-1.12.2-1.9.0.jar",
-      "size": 2023664,
-      "sha256": "1c5a5f5f927695da7d17bbb6ce0378e528a557250d53563f05643c30f688b51f",
-      "url": "https://github.com/GTQT/GregTechFoodOption/commit/93cf333961ba173ee88bba8243b86b394786a9e5",
-      "provenance": "由 GTFO master 93cf333（PR #1）构建的主混淆 JAR"
-    },
     "guideApi": {
       "filename": "guide-api-228832-2645992.jar",
       "size": 169528,
@@ -212,6 +203,7 @@
         "gregtech",
         "gtqtcore",
         "quantumhue",
+        "drtech",
         "pollution",
         "gtqtgalaxy"
       ],
@@ -230,8 +222,6 @@
         "ftbQuests",
         "galacticraftLegacy",
         "galaxySpace",
-        "gtSteam",
-        "gtfo",
         "guideApi",
         "hei",
         "itemFilters",
@@ -262,22 +252,21 @@
           "FTBQuests-1202.9.0.15.jar": "3f6a674ac0d8678fd0b127e6930199f32848fe47d1689e44c72976bfb24c7385",
           "Guide-API-1.12-2.1.8-63.jar": "e201712ef8fadc6c4b6380939751e92fe32cad2ba2dcb717e1acb3b07e0c2125",
           "ItemFilters-1.0.4.2.jar": "cdffbb810f75db50afce9681374f0604e4c1ed2dcfe768cff5b4e17d5384166b",
-          "Pollution-1.9.0.jar": "9adcc68725ab36995b248d57e1f04e14df5f9dd95db0ba6c2de1ca6482c5a449",
+          "Pollution-1.9.0.jar": "442dd7e1a0f5a1332bb94b80fb1e95d43e766b7c47cf00e9ddffddbd0703f83c",
           "Thaumcraft-1.12.2-6.1.BETA26.jar": "9425f8643581b27ff8845b087c8bc6fc10425a32942f1a3f0e265ce6b38f7b5f",
           "asmodeuscore-303101-7180991.jar": "e499bfbd7669bdaf3ad7483293af0647f1b260265b1ae51468f780b3861441b8",
           "astralsorcery-1.12.2-1.10.27.jar": "771107764cad17a30b37f683fd6889384a916981b1c8ed63826ec0a335efae86",
           "ctm-267602-2915363.jar": "433f441dc9c0aa75a4168df832900720ddadac1f22cc3bba4e4f25ca789b268b",
+          "drtech-1.8.9.jar": "3497e54fa447ade2089128c424805c09caa593d57227ec87f2f2cc942f7ffd3d",
           "galacticraft-legacy-564236-6364107.jar": "e77f62ba847ae4ecef95c4db3878b8eba1d9b05fdc9c20fac79f6bc4517e8240",
           "galaxy-space-addon-for-galacticraft-238770-7005609.jar": "a2b90ebdff7654b6f7f5e0991a6c01cd350d885f5d728fbdc2d6ba7168c4fd71",
-          "gregtech-gtqt-1.12.2-1.9.0.jar": "c5726857c06a89b7598925d5abc8efb19bf4b9b81e47522df07bdc2b42257ea0",
-          "gregtechfoodoption-gtqt-1.12.2-1.9.0.jar": "1c5a5f5f927695da7d17bbb6ce0378e528a557250d53563f05643c30f688b51f",
-          "gtqtcore-1.9.0.jar": "9ece4a0e7a578d675d1c4346a7940819f0dc03f883f999f8f49d63d6adea4bc9",
+          "gregtech-meowmel-1.12.2-2.0.0.jar": "70861a6797e0d8b05be87977185a7885227a040a05b56f4bccd957d0b3cf31a0",
+          "gtqtcore-2.0.0.jar": "f38d551b95ee2cc2d577b9cc49e1e5f8d4a330146118b53eec4eb857f11146ab",
           "gtqtgalaxy-1.9.0.jar": "1d1486887763041cb1237f77608583b0fe2eb73fc0cd2256247b84d41e0dc876",
-          "gtsteam-1.9.0.jar": "9f02c92878f91c113cc3edc2dc3c40ed0161edc731f2558a7ec1cfad07bd18ad",
           "had-enough-items-557549-8405357.jar": "40d01797ebc29ca5ceaadcaa4951af708b708f396d16b1c85c7262afdae849bd",
           "modelloader-1.0.0.jar": "ca0c44d331b19618181854119220092f5b0188203d1833da95e39d16ce8ad16f",
           "modularui-3.1.5.jar": "faed2f57c620b180f7730ea4767a7bfde7a54a94997626577ed53cd264616ce4",
-          "quantumhue-1.1.0.jar": "5eb5cb05574c220c21cba0a9db7b4b6dbdb7e0d34898b2f9aa7e0a1d97af1b3f",
+          "quantumhue-1.1.0.jar": "d7252217b5abb55f6cb5b969a780ee21a3aaf97419076eed93db1ec7ad47774a",
           "the-one-probe-community-edition-885670-8547575.jar": "d5220230f8dd9a90811eb9e7d50b982ad1582ae233b447fa204b489e33289815"
         },
         "client": {
@@ -288,26 +277,25 @@
           "FTBMoney-1.2.0.47.jar": "e39a0e07387ea03753675670c1e7f483b030b49441e2fa5d460f02b7dea3980b",
           "FTBQuests-1202.9.0.15.jar": "3f6a674ac0d8678fd0b127e6930199f32848fe47d1689e44c72976bfb24c7385",
           "ItemFilters-1.0.4.2.jar": "cdffbb810f75db50afce9681374f0604e4c1ed2dcfe768cff5b4e17d5384166b",
-          "Pollution-1.9.0.jar": "9adcc68725ab36995b248d57e1f04e14df5f9dd95db0ba6c2de1ca6482c5a449",
+          "Pollution-1.9.0.jar": "442dd7e1a0f5a1332bb94b80fb1e95d43e766b7c47cf00e9ddffddbd0703f83c",
           "asmodeuscore-303101-7180991.jar": "e499bfbd7669bdaf3ad7483293af0647f1b260265b1ae51468f780b3861441b8",
           "astral-sorcery-241721-3044416.jar": "771107764cad17a30b37f683fd6889384a916981b1c8ed63826ec0a335efae86",
           "baubles-227083-2518667.jar": "b32010b2f2778aa1188585e7ead91ad46d4cb2c715f9c778a61848ba7fe51f8d",
           "blood-magic-224791-2822288.jar": "ef187aea109446bdb7b35e06958d4c6d22f5f7ceb4e5bcaeab16f3ad29fe16a5",
           "botania-225643-3330934.jar": "8962beb2c583720a83858f58bd6afc891185b50d868c712549a96b191339b52a",
           "ctm-267602-2915363.jar": "433f441dc9c0aa75a4168df832900720ddadac1f22cc3bba4e4f25ca789b268b",
+          "drtech-1.8.9.jar": "3497e54fa447ade2089128c424805c09caa593d57227ec87f2f2cc942f7ffd3d",
           "extrabotany-299086-3112313.jar": "68b07d9a0b23210511d603c20353c61ba2e77ea0e076d12eda3ef5a8ec6ac516",
           "galacticraft-legacy-564236-6364107.jar": "e77f62ba847ae4ecef95c4db3878b8eba1d9b05fdc9c20fac79f6bc4517e8240",
           "galaxy-space-addon-for-galacticraft-238770-7005609.jar": "a2b90ebdff7654b6f7f5e0991a6c01cd350d885f5d728fbdc2d6ba7168c4fd71",
-          "gregtech-gtqt-1.12.2-1.9.0.jar": "c5726857c06a89b7598925d5abc8efb19bf4b9b81e47522df07bdc2b42257ea0",
-          "gregtechfoodoption-gtqt-1.12.2-1.9.0.jar": "1c5a5f5f927695da7d17bbb6ce0378e528a557250d53563f05643c30f688b51f",
-          "gtqtcore-1.9.0.jar": "9ece4a0e7a578d675d1c4346a7940819f0dc03f883f999f8f49d63d6adea4bc9",
+          "gregtech-meowmel-1.12.2-2.0.0.jar": "70861a6797e0d8b05be87977185a7885227a040a05b56f4bccd957d0b3cf31a0",
+          "gtqtcore-2.0.0.jar": "f38d551b95ee2cc2d577b9cc49e1e5f8d4a330146118b53eec4eb857f11146ab",
           "gtqtgalaxy-1.9.0.jar": "1d1486887763041cb1237f77608583b0fe2eb73fc0cd2256247b84d41e0dc876",
-          "gtsteam-1.9.0.jar": "9f02c92878f91c113cc3edc2dc3c40ed0161edc731f2558a7ec1cfad07bd18ad",
           "guide-api-228832-2645992.jar": "e201712ef8fadc6c4b6380939751e92fe32cad2ba2dcb717e1acb3b07e0c2125",
           "had-enough-items-557549-8405357.jar": "40d01797ebc29ca5ceaadcaa4951af708b708f396d16b1c85c7262afdae849bd",
           "modelloader-1.0.0.jar": "ca0c44d331b19618181854119220092f5b0188203d1833da95e39d16ce8ad16f",
           "modularui-3.1.5.jar": "faed2f57c620b180f7730ea4767a7bfde7a54a94997626577ed53cd264616ce4",
-          "quantumhue-1.1.0.jar": "5eb5cb05574c220c21cba0a9db7b4b6dbdb7e0d34898b2f9aa7e0a1d97af1b3f",
+          "quantumhue-1.1.0.jar": "d7252217b5abb55f6cb5b969a780ee21a3aaf97419076eed93db1ec7ad47774a",
           "thaumcraft-223628-2629023.jar": "9425f8643581b27ff8845b087c8bc6fc10425a32942f1a3f0e265ce6b38f7b5f",
           "thaumic-jei-285492-2705304.jar": "b9bef5de98638fe1497cc28de6414860ffc77962d93974d10ba44af3ad77fdce",
           "the-one-probe-community-edition-885670-8547575.jar": "d5220230f8dd9a90811eb9e7d50b982ad1582ae233b447fa204b489e33289815"
