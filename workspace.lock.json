@@ -22,11 +22,12 @@
     },
     "quantumhue": {
       "repo": "GTQT/QuantumHue-Visualizer",
-      "rev": "450fd580adb436d5bef2c3cdee9ffed8642cccf8",
+      "rev": "6f7dad87875766a7d0e4fd6dec3f2b0d8ca6610e",
       "modIds": [
         "quantumhue"
       ],
-      "productionJar": "quantumhue-1.1.0.jar"
+      "productionJar": "quantumhue-1.1.0.jar",
+      "pullRequest": 11
     },
     "pollution": {
       "repo": "GTQT/Pollution",
@@ -266,7 +267,7 @@
           "had-enough-items-557549-8405357.jar": "40d01797ebc29ca5ceaadcaa4951af708b708f396d16b1c85c7262afdae849bd",
           "modelloader-1.0.0.jar": "ca0c44d331b19618181854119220092f5b0188203d1833da95e39d16ce8ad16f",
           "modularui-3.1.5.jar": "faed2f57c620b180f7730ea4767a7bfde7a54a94997626577ed53cd264616ce4",
-          "quantumhue-1.1.0.jar": "d7252217b5abb55f6cb5b969a780ee21a3aaf97419076eed93db1ec7ad47774a",
+          "quantumhue-1.1.0.jar": "9b31b18b2daed1069c58a9702f9356cafaae6b1a34ab095484b3626801730af2",
           "the-one-probe-community-edition-885670-8547575.jar": "d5220230f8dd9a90811eb9e7d50b982ad1582ae233b447fa204b489e33289815"
         },
         "client": {
@@ -295,7 +296,7 @@
           "had-enough-items-557549-8405357.jar": "40d01797ebc29ca5ceaadcaa4951af708b708f396d16b1c85c7262afdae849bd",
           "modelloader-1.0.0.jar": "ca0c44d331b19618181854119220092f5b0188203d1833da95e39d16ce8ad16f",
           "modularui-3.1.5.jar": "faed2f57c620b180f7730ea4767a7bfde7a54a94997626577ed53cd264616ce4",
-          "quantumhue-1.1.0.jar": "d7252217b5abb55f6cb5b969a780ee21a3aaf97419076eed93db1ec7ad47774a",
+          "quantumhue-1.1.0.jar": "9b31b18b2daed1069c58a9702f9356cafaae6b1a34ab095484b3626801730af2",
           "thaumcraft-223628-2629023.jar": "9425f8643581b27ff8845b087c8bc6fc10425a32942f1a3f0e265ce6b38f7b5f",
           "thaumic-jei-285492-2705304.jar": "b9bef5de98638fe1497cc28de6414860ffc77962d93974d10ba44af3ad77fdce",
           "the-one-probe-community-edition-885670-8547575.jar": "d5220230f8dd9a90811eb9e7d50b982ad1582ae233b447fa204b489e33289815"
