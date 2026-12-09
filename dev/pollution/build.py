@@ -49,7 +49,8 @@ def verify_inputs(source, lock):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--source", type=Path, required=True, help="organization checkout with matching JARs in libs/")
-    parser.add_argument("--steam-env", type=Path, required=True, help="prepared Forge 1.12.2 toolchain checkout")
+    parser.add_argument("--steam-env", type=Path, default=Path("D:/GTQT-Dev/work/legacy-env"),
+                        help="prepared Forge 1.12.2 toolchain checkout")
     parser.add_argument("--state", type=Path, required=True, help="directory containing the Pollution Gradle cache")
     parser.add_argument("--offline", action="store_true", help="reuse prepared Gradle inputs")
     parser.add_argument("--clean", action="store_true", help="run Gradle clean before the selected task")

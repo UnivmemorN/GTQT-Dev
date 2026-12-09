@@ -25,7 +25,7 @@ world_mods = runpy.run_path(str(HERE.parent / "drtech/server.py"))["world_mods"]
 PLAYER = "Pack19Probe"
 WORLD = "pack19-candidate"
 OFFLINE_ID = UUID(bytes=hashlib.md5(("OfflinePlayer:" + PLAYER).encode()).digest(), version=3)
-REQUIRED = {"gregtech", "gtqtcore", "gtsteam", "pollution", "drtech"}
+REQUIRED = {"gregtech", "gtqtcore", "pollution", "drtech"}
 INPUT_DIRS = ("mods", "config", "scripts", "groovy", "resources")
 
 
@@ -161,7 +161,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--instance", type=Path, required=True, help="assembled server input, read only")
     parser.add_argument("--client-instance", type=Path, help="assembled client input, read only")
-    parser.add_argument("--steam-env", type=Path, required=True)
+    parser.add_argument("--steam-env", type=Path, default=Path("D:/GTQT-Dev/work/legacy-env"))
     parser.add_argument("--state", type=Path, required=True)
     parser.add_argument("--server-dir", type=Path)
     parser.add_argument("--client-cache", type=Path, help="share verified launcher libraries across client runs")

@@ -21,7 +21,7 @@ import verify
 
 ROOT = Path(__file__).resolve().parents[2]
 WORLD = "gtqt19-batch"
-CORE_MODS = {"gregtech", "gtsteam", "gtqtcore", "pollution", "quantumhue"}
+CORE_MODS = {"gregtech", "gtqtcore", "pollution", "quantumhue"}
 
 
 def write_json(path, data):
@@ -180,7 +180,7 @@ def main():
     parser.add_argument("--instance", required=True, type=Path, help="root containing server/mods and client/mods")
     parser.add_argument("--label", required=True, help="batch label for the resulting evidence directory")
     parser.add_argument("--runtime-lock", type=Path, help="JSON mapping server and client to filename/SHA-256 pairs")
-    parser.add_argument("--steam-env", type=Path, default=Path("D:/GTSteam-1.12.2"))
+    parser.add_argument("--steam-env", type=Path, default=Path("D:/GTQT-Dev/work/legacy-env"))
     parser.add_argument("--client-cache", type=Path, default=ROOT / "work/pack19-client/runtime")
     parser.add_argument("--results", type=Path, default=ROOT / "work/gtqt19-pack-new/runs")
     parser.add_argument("--server-dir", type=Path, help="dedicated test fixture with an accepted eula.txt")

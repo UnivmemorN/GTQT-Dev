@@ -61,8 +61,8 @@ Future MC / BogoSorter 冲突分析：[Future MC 的两个实现与 BogoSorter �
 ## 复现与验收
 
 ```powershell
-python -B dev/drtech/build.py --historical --source <DrTech-worktree> --steam-env D:\GTSteam-1.12.2 \
-  --state work/gtqt19-drtech-new --gradle-home D:\GTSteam-1.12.2\.legacy-dev\gradle --offline compileJava
+python -B dev/drtech/build.py --historical --source <DrTech-worktree> --steam-env D:\GTQT-Dev\work\legacy-env \
+  --state work/gtqt19-drtech-new --gradle-home D:\GTQT-Dev\work\legacy-env\.legacy-dev\gradle --offline compileJava
 ```
 
 dev 客户端/独立服务端：

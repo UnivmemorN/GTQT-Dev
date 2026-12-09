@@ -176,8 +176,9 @@ def hidden_client(command, game, log, timeout):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    for arg in ("instance", "result", "steam-env"):
+    for arg in ("instance", "result"):
         parser.add_argument("--" + arg, required=True, type=Path)
+    parser.add_argument("--steam-env", type=Path, default=Path("D:/GTQT-Dev/work/legacy-env"))
     parser.add_argument("--phase", required=True, choices=("create", "reload"))
     parser.add_argument("--port", required=True, type=int, choices=range(1, 65536), metavar="PORT")
     parser.add_argument("--timeout", default=480, type=int)

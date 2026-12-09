@@ -1,6 +1,6 @@
 # GTQT 1.9 新版整包候选
 
-Minecraft 1.12.2、Forge 14.23.5.2860、Java 8。组装起点为 GTQT 组织仓的 `gtqt19` 开发基线，包括 GregTech、GTQTCore、SteamTech、QuantumHue、Pollution 和 GTQTGalaxy。开发锁保存当前 29 服 / 30 客的组合（含 Galacticraft Legacy 4.0.7、AsmodeusCore 1.0.2、GalaxySpace 2.2.0）；加入星组前的 25 服 / 26 客组合见 git 历史。[基线依赖锁](../workspace.lock.json)
+Minecraft 1.12.2、Forge 14.23.5.2860、Java 8。组装起点为 GTQT 组织仓的 `gtqt19` 开发基线，包括 GregTech、GTQTCore（含已并入的 SteamTech 内容）、QuantumHue、Pollution 和 GTQTGalaxy。开发锁保存当前 29 服 / 30 客的组合（含 Galacticraft Legacy 4.0.7、AsmodeusCore 1.0.2、GalaxySpace 2.2.0）；加入星组前的 25 服 / 26 客组合见 git 历史。[基线依赖锁](../workspace.lock.json)
 
 ## 候选结果
 
@@ -40,7 +40,7 @@ BetterQuesting 两次均加载 2,375 项任务、34 条任务线，存档中的�
 git -c core.autocrlf=false -C D:/GTQT-Pack archive --format=zip -o D:/pack-input/overrides-git.zip 3fd61bb3d9eacef642dd55eedb90bd2de216dec8 overrides
 $baseline = 'work/gtqt19'
 python -B dev/pack/stage_batch.py --base $baseline --rows evidence/gtqt19-pack/accepted-additions.json --cache D:/pack-input/cf-downloads --cache D:/pack-input/upstream --overrides D:/pack-input/overrides-git.zip --overrides-tree 960bc1791fd0857bb3b190c1cad88649874c36a3563ebcdb586eb3fc0aabe7a2 --output work/candidate-replay
-python -B dev/pack/verify_batch.py --instance work/candidate-replay --runtime-lock evidence/gtqt19-pack/runtime-lock.json --label replay --steam-env D:/GTSteam-1.12.2 --client-cache D:/pack-input/forge-client-cache --server-dir D:/Minecraft-Test/forge-112
+python -B dev/pack/verify_batch.py --instance work/candidate-replay --runtime-lock evidence/gtqt19-pack/runtime-lock.json --label replay --steam-env D:/GTQT-Dev/work/legacy-env --client-cache D:/pack-input/forge-client-cache --server-dir D:/Minecraft-Test/forge-112
 ```
 
 独立服务端测试目录须有服主已接受的 EULA。客户端在 Windows 的独立桌面运行。测试中曾遇到回执序列化错误、探针过早卸载客户端世界导致的实体包异常。两次失败均有单独记录；修正验收器后用同一批输入从新世界重新验收。

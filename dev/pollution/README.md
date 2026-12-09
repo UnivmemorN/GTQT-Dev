@@ -2,7 +2,7 @@
 
 从 GTQT 组织的 Pollution 工作树开发，使用 GTQT-Dev 活动锁中的 Core 和 GregTech。现行构建入口会校验本地 Gradle 依赖的 SHA-256，再调用该工作树的 Gradle Wrapper。工作分支可以有未提交的源码修改。[项目开发入口](../../README.md) · [依赖锁](../../workspace.lock.json)
 
-在协调仓根目录运行。先准备 SteamTech 的 Forge 1.12.2 工具链、JDK 8/16/17 和 Gradle 缓存。将已核验的服务端模组目录中以下四个 JAR 放入 Pollution 工作树的 `libs/`，保持原文件名：
+在协调仓根目录运行。先准备 Forge 1.12.2 工具链、JDK 8/16/17 和 Gradle 缓存（默认位于 `D:/GTQT-Dev/work/legacy-env`）。将已核验的服务端模组目录中以下四个 JAR 放入 Pollution 工作树的 `libs/`，保持原文件名：
 
 - `gtqtcore-2.0.0.jar`
 - `gregtech-meowmel-1.12.2-2.0.0.jar`
@@ -12,7 +12,7 @@
 ```powershell
 python -B tools/workspace.py checkout pollution
 python -B tools/workspace.py check-mods server work/gtqt19/server/mods
-python -B dev/pollution/build.py --source work/src/pollution --steam-env D:/GTSteam-1.12.2 --state D:/GTQT-Pollution-1.12.2/.coord build
+python -B dev/pollution/build.py --source work/src/pollution --steam-env D:/GTQT-Dev/work/legacy-env --state D:/GTQT-Pollution-1.12.2/.coord build
 ```
 
 如果开发在另一个 worktree 中，将 `--source` 指向它。缓存已准备好时可加 `--offline`。Gradle 成功后，在新版双端组合的独立副本中替换待测 JAR，按任务验证运行行为，再更新依赖锁。

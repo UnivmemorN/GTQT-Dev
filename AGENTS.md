@@ -1,6 +1,6 @@
 # GTQT 开发工作区
 
-本仓协调 GTQT 的 Minecraft 1.12.2 开发（基线 `gtqt19`，见 `README.md`）。相邻仓库：`D:\GTQT-Core-1.12.2`、`D:\GTQT-DrTech-1.12.2`、`D:\GTQT-Galaxy-1.12.2`、`D:\GTQT-Pollution-1.12.2`、`D:\GTSteam-1.12.2`（原 `GTFO` 已并入 `GTQTCore` 与 `DrTech`），以及 `work\src\` 下的锁定检出。
+本仓协调 GTQT 的 Minecraft 1.12.2 开发（基线 `gtqt19`，见 `README.md`）。相邻仓库：`D:\GTQT-Core-1.12.2`、`D:\GTQT-DrTech-1.12.2`、`D:\GTQT-Galaxy-1.12.2`、`D:\GTQT-Pollution-1.12.2`（原 `GTFO` 已并入 `GTQTCore` 与 `DrTech`，原 `GTSteam` 已并入 `GTQTCore` 并归档），以及 `work\src\` 下的锁定检出。
 
 ## 先加载 gtqt skill
 
