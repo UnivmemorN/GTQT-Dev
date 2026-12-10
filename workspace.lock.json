@@ -5,20 +5,21 @@
   "repositories": {
     "gregtech": {
       "repo": "GTQT/GregTech",
-      "rev": "e1a6b07b77d0016cea487b28445b43efe1d69b57",
+      "rev": "ef476bb3716b836740992c6720ba426af3057b13",
       "modIds": [
         "gregtech"
       ],
       "productionJar": "gregtech-meowmel-1.12.2-2.0.0.jar",
-      "pullRequest": 5
+      "pullRequest": 39
     },
     "gtqtcore": {
       "repo": "GTQT/GTQTCore",
-      "rev": "1b2edbf7d550202d82962df3a4ca652f888481d0",
+      "rev": "c97e9df7a15118093e65f0ea6c1c69410b30e4a6",
       "modIds": [
         "gtqtcore"
       ],
-      "productionJar": "gtqtcore-2.0.0.jar"
+      "productionJar": "gtqtcore-2.0.0.jar",
+      "pullRequest": 33
     },
     "quantumhue": {
       "repo": "GTQT/QuantumHue-Visualizer",
@@ -261,8 +262,8 @@
           "drtech-1.8.9.jar": "3497e54fa447ade2089128c424805c09caa593d57227ec87f2f2cc942f7ffd3d",
           "galacticraft-legacy-564236-6364107.jar": "e77f62ba847ae4ecef95c4db3878b8eba1d9b05fdc9c20fac79f6bc4517e8240",
           "galaxy-space-addon-for-galacticraft-238770-7005609.jar": "a2b90ebdff7654b6f7f5e0991a6c01cd350d885f5d728fbdc2d6ba7168c4fd71",
-          "gregtech-meowmel-1.12.2-2.0.0.jar": "70861a6797e0d8b05be87977185a7885227a040a05b56f4bccd957d0b3cf31a0",
-          "gtqtcore-2.0.0.jar": "f38d551b95ee2cc2d577b9cc49e1e5f8d4a330146118b53eec4eb857f11146ab",
+          "gregtech-meowmel-1.12.2-2.0.0.jar": "c8cbcd04532584394994e7c4bc662bf2bfd29173ea1b1c86a621c00bec0bee3f",
+          "gtqtcore-2.0.0.jar": "cc0fe2cf988cf54c688cc3bf988960ddabd5231d15b551ef7eb4e51b9038ae82",
           "gtqtgalaxy-1.9.0.jar": "1d1486887763041cb1237f77608583b0fe2eb73fc0cd2256247b84d41e0dc876",
           "had-enough-items-557549-8405357.jar": "40d01797ebc29ca5ceaadcaa4951af708b708f396d16b1c85c7262afdae849bd",
           "modelloader-1.0.0.jar": "ca0c44d331b19618181854119220092f5b0188203d1833da95e39d16ce8ad16f",
@@ -289,8 +290,8 @@
           "extrabotany-299086-3112313.jar": "68b07d9a0b23210511d603c20353c61ba2e77ea0e076d12eda3ef5a8ec6ac516",
           "galacticraft-legacy-564236-6364107.jar": "e77f62ba847ae4ecef95c4db3878b8eba1d9b05fdc9c20fac79f6bc4517e8240",
           "galaxy-space-addon-for-galacticraft-238770-7005609.jar": "a2b90ebdff7654b6f7f5e0991a6c01cd350d885f5d728fbdc2d6ba7168c4fd71",
-          "gregtech-meowmel-1.12.2-2.0.0.jar": "70861a6797e0d8b05be87977185a7885227a040a05b56f4bccd957d0b3cf31a0",
-          "gtqtcore-2.0.0.jar": "f38d551b95ee2cc2d577b9cc49e1e5f8d4a330146118b53eec4eb857f11146ab",
+          "gregtech-meowmel-1.12.2-2.0.0.jar": "c8cbcd04532584394994e7c4bc662bf2bfd29173ea1b1c86a621c00bec0bee3f",
+          "gtqtcore-2.0.0.jar": "cc0fe2cf988cf54c688cc3bf988960ddabd5231d15b551ef7eb4e51b9038ae82",
           "gtqtgalaxy-1.9.0.jar": "1d1486887763041cb1237f77608583b0fe2eb73fc0cd2256247b84d41e0dc876",
           "guide-api-228832-2645992.jar": "e201712ef8fadc6c4b6380939751e92fe32cad2ba2dcb717e1acb3b07e0c2125",
           "had-enough-items-557549-8405357.jar": "40d01797ebc29ca5ceaadcaa4951af708b708f396d16b1c85c7262afdae849bd",
