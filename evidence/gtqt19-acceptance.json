@@ -9,8 +9,8 @@
     "client": 29
   },
   "runtimeSetSha256": {
-    "server": "73fd795d9a902b8aa9383a3402cacb3b4f35edc28562114a5607472eda55d2d9",
-    "client": "443f8c6564d7396e987026503637b14c41d31ecc868176429296ef49aeb2fe58"
+    "server": "29043e014233775c9f350177aacb46955ca64581fc2d14b1a28f377edcf36629",
+    "client": "dcab37b0f6614377a8c1aa1f557e8ff834203688cb8a4ac4b42bc07d98dcf7d2"
   },
   "digestAlgorithm": "SHA-256 over all production entries on each side, sorted by filename in Unicode code point order; concatenate UTF-8(filename), one NUL byte, ASCII(lowercase SHA-256 hex), one LF per entry.",
   "passed": true,
@@ -20,7 +20,7 @@
     "serverSaveAndStop": true,
     "serverRestartSameWorld": true,
     "samePlayerRejoin": true,
-    "worldFilesVerifiedBeforeReload": 61,
+    "worldFilesVerifiedBeforeReload": 60,
     "serverExitCodes": [
       0,
       0
@@ -40,7 +40,7 @@
   },
   "galaxySpaceTitleScreen": {
     "suppressedBy": "gtqtgalaxy",
-    "repoRev": "dd05e3379b2032258dec517ac97e32e7097999c6",
+    "repoRev": "c24574f552eb7a963ecb8d2fab787b7b77d78218",
     "mechanism": "client/ClientProxy.preInit sets GSConfigCore.enableNewMenu to false after GalaxySpace loads its configuration; no GalaxySpace config file is shipped."
   },
   "scope": "组织仓当前制品的 Forge 独立服务端与客户端开发组合。已验收建档、联机、保存重启和同档复登。",
@@ -82,30 +82,30 @@
   },
   "rawReceipts": {
     "serverCreateLog": {
-      "path": "work/refresh-1211/verification/dev-forge-20261211-003913-884912/create.log",
-      "sha256": "f806750b3ee4913dde953e1c041dda7ea0bb5bab7237d39b1df9d30ba9112fff"
+      "path": "work/refresh-1211/verification/dev-forge-20261211-134147-163364/create.log",
+      "sha256": "ab11130847fa7d517bb64e631ab2383329cece8bed3547c180d06c06734aab92"
     },
     "serverReloadLog": {
-      "path": "work/refresh-1211/verification/dev-forge-20261211-003913-884912/reload.log",
-      "sha256": "d19afe41cc5beddf3003b1894abfdeec8f3f19bd09dda9ac88c5d24bcb8d540a"
+      "path": "work/refresh-1211/verification/dev-forge-20261211-134147-163364/reload.log",
+      "sha256": "b9123ccb38e4aa176c0c785f5304e53403512b8baa18a744c8e7e970a2d79316"
     },
     "clientCreate": {
-      "path": "work/refresh-1211/verification/dev-forge-20261211-003913-884912/client-create/client-result.json",
-      "sha256": "9393054aff60a2d311ef945290b1a76be45ac075a82e812c831311f524f2a96b"
+      "path": "work/refresh-1211/verification/dev-forge-20261211-134147-163364/client-create/client-result.json",
+      "sha256": "1f67296f4bbd0b276ed226da36a3d8758d00ddb607c7f476e051403897874917"
     },
     "clientReload": {
-      "path": "work/refresh-1211/verification/dev-forge-20261211-003913-884912/client-reload/client-result.json",
-      "sha256": "56115fd375b29d2ae1675fa0e3ca452b79164b6cb0ab997d79cd561a3060a565"
+      "path": "work/refresh-1211/verification/dev-forge-20261211-134147-163364/client-reload/client-result.json",
+      "sha256": "ac7d064f0e2b2e2725e8b965be26ac59ba9432796310f3b175fc9bbdc7e82f18"
     },
     "fullResult": {
-      "path": "work/refresh-1211/verification/dev-forge-20261211-003913-884912/result.json",
-      "sha256": "e546b01bb5033c7584c034c08ae129c62982700c3b272b26f15e729d7f36fe68"
+      "path": "work/refresh-1211/verification/dev-forge-20261211-134147-163364/result.json",
+      "sha256": "17a029aa6eec0a1afaf8be3756c8d19c933b496ddcdbb22b5d05099644c495dc"
     },
     "sourceBuilds": {
-      "path": "work/refresh-1211/upstream.json",
-      "sha256": "5d6c47e7dbd0d45c3c0dd1c016100f373746614c742cc0580e83b02f4935457d"
+      "path": "work/refresh-1211/upstream-wave2.json",
+      "sha256": "442698b80684e3cc95544781ee2a0441fdca61d037d00d8436acaca373bcb8af"
     }
   },
-  "verificationSha256": "e546b01bb5033c7584c034c08ae129c62982700c3b272b26f15e729d7f36fe68",
-  "upstreamBuildReceiptSha256": "5d6c47e7dbd0d45c3c0dd1c016100f373746614c742cc0580e83b02f4935457d"
+  "verificationSha256": "17a029aa6eec0a1afaf8be3756c8d19c933b496ddcdbb22b5d05099644c495dc",
+  "upstreamBuildReceiptSha256": "442698b80684e3cc95544781ee2a0441fdca61d037d00d8436acaca373bcb8af"
 }

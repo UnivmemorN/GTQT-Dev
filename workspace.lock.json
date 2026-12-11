@@ -14,12 +14,12 @@
     },
     "gtqtcore": {
       "repo": "GTQT/GTQTCore",
-      "rev": "c97e9df7a15118093e65f0ea6c1c69410b30e4a6",
+      "rev": "c04ac8afafedaedf35f0a23e07180aa9af8e7578",
       "modIds": [
         "gtqtcore"
       ],
       "productionJar": "gtqtcore-2.0.0.jar",
-      "pullRequest": 33
+      "pullRequest": 40
     },
     "quantumhue": {
       "repo": "GTQT/QuantumHue-Visualizer",
@@ -32,30 +32,31 @@
     },
     "pollution": {
       "repo": "GTQT/Pollution",
-      "rev": "2a5b1c95644d190c945ae850ef878bfd135bf2a2",
+      "rev": "491ffa820b103b16526854dc790a81b183103e96",
       "modIds": [
         "pollution"
       ],
       "productionJar": "Pollution-1.9.0.jar",
-      "pullRequest": 94
+      "pullRequest": 97
     },
     "gtqtgalaxy": {
       "repo": "GTQT/GTQTGalaxy",
-      "rev": "dd05e3379b2032258dec517ac97e32e7097999c6",
+      "rev": "c24574f552eb7a963ecb8d2fab787b7b77d78218",
       "modIds": [
         "gtqtgalaxy"
       ],
-      "productionJar": "gtqtgalaxy-1.9.0.jar"
+      "productionJar": "gtqtgalaxy-1.9.0.jar",
+      "pullRequest": 5
     },
     "drtech": {
       "repo": "GTQT/DrTech",
-      "rev": "da66ec8477cba5869a5e362ea003f29b8a74f388",
+      "rev": "61422744ad9156d840247e8d288458880af4b3b8",
       "modIds": [
         "drtech",
         "qtfuturemc"
       ],
       "productionJar": "drtech-1.8.9.jar",
-      "pullRequest": 30
+      "pullRequest": 34
     }
   },
   "artifacts": {
@@ -254,17 +255,17 @@
           "FTBQuests-1202.9.0.15.jar": "3f6a674ac0d8678fd0b127e6930199f32848fe47d1689e44c72976bfb24c7385",
           "Guide-API-1.12-2.1.8-63.jar": "e201712ef8fadc6c4b6380939751e92fe32cad2ba2dcb717e1acb3b07e0c2125",
           "ItemFilters-1.0.4.2.jar": "cdffbb810f75db50afce9681374f0604e4c1ed2dcfe768cff5b4e17d5384166b",
-          "Pollution-1.9.0.jar": "442dd7e1a0f5a1332bb94b80fb1e95d43e766b7c47cf00e9ddffddbd0703f83c",
+          "Pollution-1.9.0.jar": "47d4fd8b0493da49177bd0a6fa4a49d1debe63efb34cc9dce72c5695a5919b96",
           "Thaumcraft-1.12.2-6.1.BETA26.jar": "9425f8643581b27ff8845b087c8bc6fc10425a32942f1a3f0e265ce6b38f7b5f",
           "asmodeuscore-303101-7180991.jar": "e499bfbd7669bdaf3ad7483293af0647f1b260265b1ae51468f780b3861441b8",
           "astralsorcery-1.12.2-1.10.27.jar": "771107764cad17a30b37f683fd6889384a916981b1c8ed63826ec0a335efae86",
           "ctm-267602-2915363.jar": "433f441dc9c0aa75a4168df832900720ddadac1f22cc3bba4e4f25ca789b268b",
-          "drtech-1.8.9.jar": "3497e54fa447ade2089128c424805c09caa593d57227ec87f2f2cc942f7ffd3d",
+          "drtech-1.8.9.jar": "29f89501d1dfb1c2bf44d55b2210b10e7cb86a834275f1b09a4ab46cb590298a",
           "galacticraft-legacy-564236-6364107.jar": "e77f62ba847ae4ecef95c4db3878b8eba1d9b05fdc9c20fac79f6bc4517e8240",
           "galaxy-space-addon-for-galacticraft-238770-7005609.jar": "a2b90ebdff7654b6f7f5e0991a6c01cd350d885f5d728fbdc2d6ba7168c4fd71",
           "gregtech-meowmel-1.12.2-2.0.0.jar": "c8cbcd04532584394994e7c4bc662bf2bfd29173ea1b1c86a621c00bec0bee3f",
-          "gtqtcore-2.0.0.jar": "cc0fe2cf988cf54c688cc3bf988960ddabd5231d15b551ef7eb4e51b9038ae82",
-          "gtqtgalaxy-1.9.0.jar": "1d1486887763041cb1237f77608583b0fe2eb73fc0cd2256247b84d41e0dc876",
+          "gtqtcore-2.0.0.jar": "84e5fb794f9f2e503ee760fca87bab9756d4ccdaff343c007c9dd1be4f7eb453",
+          "gtqtgalaxy-1.9.0.jar": "5941078fafb7342a31983e80989b92fa69a5a2a08a171ec5b8cb1fddbf61afa9",
           "had-enough-items-557549-8405357.jar": "40d01797ebc29ca5ceaadcaa4951af708b708f396d16b1c85c7262afdae849bd",
           "modelloader-1.0.0.jar": "ca0c44d331b19618181854119220092f5b0188203d1833da95e39d16ce8ad16f",
           "modularui-3.1.5.jar": "faed2f57c620b180f7730ea4767a7bfde7a54a94997626577ed53cd264616ce4",
@@ -279,20 +280,20 @@
           "FTBMoney-1.2.0.47.jar": "e39a0e07387ea03753675670c1e7f483b030b49441e2fa5d460f02b7dea3980b",
           "FTBQuests-1202.9.0.15.jar": "3f6a674ac0d8678fd0b127e6930199f32848fe47d1689e44c72976bfb24c7385",
           "ItemFilters-1.0.4.2.jar": "cdffbb810f75db50afce9681374f0604e4c1ed2dcfe768cff5b4e17d5384166b",
-          "Pollution-1.9.0.jar": "442dd7e1a0f5a1332bb94b80fb1e95d43e766b7c47cf00e9ddffddbd0703f83c",
+          "Pollution-1.9.0.jar": "47d4fd8b0493da49177bd0a6fa4a49d1debe63efb34cc9dce72c5695a5919b96",
           "asmodeuscore-303101-7180991.jar": "e499bfbd7669bdaf3ad7483293af0647f1b260265b1ae51468f780b3861441b8",
           "astral-sorcery-241721-3044416.jar": "771107764cad17a30b37f683fd6889384a916981b1c8ed63826ec0a335efae86",
           "baubles-227083-2518667.jar": "b32010b2f2778aa1188585e7ead91ad46d4cb2c715f9c778a61848ba7fe51f8d",
           "blood-magic-224791-2822288.jar": "ef187aea109446bdb7b35e06958d4c6d22f5f7ceb4e5bcaeab16f3ad29fe16a5",
           "botania-225643-3330934.jar": "8962beb2c583720a83858f58bd6afc891185b50d868c712549a96b191339b52a",
           "ctm-267602-2915363.jar": "433f441dc9c0aa75a4168df832900720ddadac1f22cc3bba4e4f25ca789b268b",
-          "drtech-1.8.9.jar": "3497e54fa447ade2089128c424805c09caa593d57227ec87f2f2cc942f7ffd3d",
+          "drtech-1.8.9.jar": "29f89501d1dfb1c2bf44d55b2210b10e7cb86a834275f1b09a4ab46cb590298a",
           "extrabotany-299086-3112313.jar": "68b07d9a0b23210511d603c20353c61ba2e77ea0e076d12eda3ef5a8ec6ac516",
           "galacticraft-legacy-564236-6364107.jar": "e77f62ba847ae4ecef95c4db3878b8eba1d9b05fdc9c20fac79f6bc4517e8240",
           "galaxy-space-addon-for-galacticraft-238770-7005609.jar": "a2b90ebdff7654b6f7f5e0991a6c01cd350d885f5d728fbdc2d6ba7168c4fd71",
           "gregtech-meowmel-1.12.2-2.0.0.jar": "c8cbcd04532584394994e7c4bc662bf2bfd29173ea1b1c86a621c00bec0bee3f",
-          "gtqtcore-2.0.0.jar": "cc0fe2cf988cf54c688cc3bf988960ddabd5231d15b551ef7eb4e51b9038ae82",
-          "gtqtgalaxy-1.9.0.jar": "1d1486887763041cb1237f77608583b0fe2eb73fc0cd2256247b84d41e0dc876",
+          "gtqtcore-2.0.0.jar": "84e5fb794f9f2e503ee760fca87bab9756d4ccdaff343c007c9dd1be4f7eb453",
+          "gtqtgalaxy-1.9.0.jar": "5941078fafb7342a31983e80989b92fa69a5a2a08a171ec5b8cb1fddbf61afa9",
           "guide-api-228832-2645992.jar": "e201712ef8fadc6c4b6380939751e92fe32cad2ba2dcb717e1acb3b07e0c2125",
           "had-enough-items-557549-8405357.jar": "40d01797ebc29ca5ceaadcaa4951af708b708f396d16b1c85c7262afdae849bd",
           "modelloader-1.0.0.jar": "ca0c44d331b19618181854119220092f5b0188203d1833da95e39d16ce8ad16f",
