@@ -5,12 +5,12 @@
   "repositories": {
     "gregtech": {
       "repo": "GTQT/GregTech",
-      "rev": "ef476bb3716b836740992c6720ba426af3057b13",
+      "rev": "0989f32b8bee734104b1ea64565523b354f3df1c",
       "modIds": [
         "gregtech"
       ],
       "productionJar": "gregtech-meowmel-1.12.2-2.0.0.jar",
-      "pullRequest": 39
+      "pullRequest": 48
     },
     "gtqtcore": {
       "repo": "GTQT/GTQTCore",
@@ -263,7 +263,7 @@
           "drtech-1.8.9.jar": "29f89501d1dfb1c2bf44d55b2210b10e7cb86a834275f1b09a4ab46cb590298a",
           "galacticraft-legacy-564236-6364107.jar": "e77f62ba847ae4ecef95c4db3878b8eba1d9b05fdc9c20fac79f6bc4517e8240",
           "galaxy-space-addon-for-galacticraft-238770-7005609.jar": "a2b90ebdff7654b6f7f5e0991a6c01cd350d885f5d728fbdc2d6ba7168c4fd71",
-          "gregtech-meowmel-1.12.2-2.0.0.jar": "c8cbcd04532584394994e7c4bc662bf2bfd29173ea1b1c86a621c00bec0bee3f",
+          "gregtech-meowmel-1.12.2-2.0.0.jar": "3efd9b4c90075db9d9cc63886229ee7fc4a0d4a206f536126fd07e42bdf33f34",
           "gtqtcore-2.0.0.jar": "84e5fb794f9f2e503ee760fca87bab9756d4ccdaff343c007c9dd1be4f7eb453",
           "gtqtgalaxy-1.9.0.jar": "5941078fafb7342a31983e80989b92fa69a5a2a08a171ec5b8cb1fddbf61afa9",
           "had-enough-items-557549-8405357.jar": "40d01797ebc29ca5ceaadcaa4951af708b708f396d16b1c85c7262afdae849bd",
@@ -291,7 +291,7 @@
           "extrabotany-299086-3112313.jar": "68b07d9a0b23210511d603c20353c61ba2e77ea0e076d12eda3ef5a8ec6ac516",
           "galacticraft-legacy-564236-6364107.jar": "e77f62ba847ae4ecef95c4db3878b8eba1d9b05fdc9c20fac79f6bc4517e8240",
           "galaxy-space-addon-for-galacticraft-238770-7005609.jar": "a2b90ebdff7654b6f7f5e0991a6c01cd350d885f5d728fbdc2d6ba7168c4fd71",
-          "gregtech-meowmel-1.12.2-2.0.0.jar": "c8cbcd04532584394994e7c4bc662bf2bfd29173ea1b1c86a621c00bec0bee3f",
+          "gregtech-meowmel-1.12.2-2.0.0.jar": "3efd9b4c90075db9d9cc63886229ee7fc4a0d4a206f536126fd07e42bdf33f34",
           "gtqtcore-2.0.0.jar": "84e5fb794f9f2e503ee760fca87bab9756d4ccdaff343c007c9dd1be4f7eb453",
           "gtqtgalaxy-1.9.0.jar": "5941078fafb7342a31983e80989b92fa69a5a2a08a171ec5b8cb1fddbf61afa9",
           "guide-api-228832-2645992.jar": "e201712ef8fadc6c4b6380939751e92fe32cad2ba2dcb717e1acb3b07e0c2125",
