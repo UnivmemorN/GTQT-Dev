@@ -14,7 +14,7 @@
     },
     "gtqtcore": {
       "repo": "GTQT/GTQTCore",
-      "rev": "d5d3ecea5a6f40a8e770673e408842f97f88ea94",
+      "rev": "23562f1883401bcf179be224a4c248b359b92568",
       "modIds": [
         "gtqtcore"
       ],
@@ -30,12 +30,11 @@
     },
     "pollution": {
       "repo": "GTQT/Pollution",
-      "rev": "491ffa820b103b16526854dc790a81b183103e96",
+      "rev": "76b9d327d18f9f1e2a342dca734e9d2346c3370d",
       "modIds": [
         "pollution"
       ],
-      "productionJar": "Pollution-1.9.0.jar",
-      "pullRequest": 97
+      "productionJar": "Pollution-1.9.0.jar"
     },
     "gtqtgalaxy": {
       "repo": "GTQT/GTQTGalaxy",
@@ -48,13 +47,12 @@
     },
     "drtech": {
       "repo": "GTQT/DrTech",
-      "rev": "61422744ad9156d840247e8d288458880af4b3b8",
+      "rev": "e6fdd0da3a6755acd509858f803e821d256d1cd7",
       "modIds": [
         "drtech",
         "qtfuturemc"
       ],
-      "productionJar": "drtech-1.8.9.jar",
-      "pullRequest": 34
+      "productionJar": "drtech-1.8.9.jar"
     }
   },
   "artifacts": {
@@ -253,16 +251,16 @@
           "FTBQuests-1202.9.0.15.jar": "3f6a674ac0d8678fd0b127e6930199f32848fe47d1689e44c72976bfb24c7385",
           "Guide-API-1.12-2.1.8-63.jar": "e201712ef8fadc6c4b6380939751e92fe32cad2ba2dcb717e1acb3b07e0c2125",
           "ItemFilters-1.0.4.2.jar": "cdffbb810f75db50afce9681374f0604e4c1ed2dcfe768cff5b4e17d5384166b",
-          "Pollution-1.9.0.jar": "aa0df9fa218adb6eb6eac1a0571f0c7093b7a38960659007d6ff854f80657d6f",
+          "Pollution-1.9.0.jar": "a4dfc9c0ad6656837162ddad1357bb84b0edaf41e48a47df9d4e38c1fda75ab7",
           "Thaumcraft-1.12.2-6.1.BETA26.jar": "9425f8643581b27ff8845b087c8bc6fc10425a32942f1a3f0e265ce6b38f7b5f",
           "asmodeuscore-303101-7180991.jar": "e499bfbd7669bdaf3ad7483293af0647f1b260265b1ae51468f780b3861441b8",
           "astralsorcery-1.12.2-1.10.27.jar": "771107764cad17a30b37f683fd6889384a916981b1c8ed63826ec0a335efae86",
           "ctm-267602-2915363.jar": "433f441dc9c0aa75a4168df832900720ddadac1f22cc3bba4e4f25ca789b268b",
-          "drtech-1.8.9.jar": "f004b5b16010e71ebaaf94ef24e3fb1c45e1de32af4934dc16ca7c5c0f5ccb20",
+          "drtech-1.8.9.jar": "255eacec8af63e7d593e71d137f334556bc3ad457b2f7f0f2b405b8886275062",
           "galacticraft-legacy-564236-6364107.jar": "e77f62ba847ae4ecef95c4db3878b8eba1d9b05fdc9c20fac79f6bc4517e8240",
           "galaxy-space-addon-for-galacticraft-238770-7005609.jar": "a2b90ebdff7654b6f7f5e0991a6c01cd350d885f5d728fbdc2d6ba7168c4fd71",
           "gregtech-meowmel-1.12.2-2.0.0.jar": "47ffef011fbc64a78e9f3fc20d495b07f4b30d6318152ab9e328846fff4bebd4",
-          "gtqtcore-2.0.0.jar": "339572e83f439154364d2bfe3db4b128fb138c2b6f705583994a028a4d9934b3",
+          "gtqtcore-2.0.0.jar": "aa8988bb582e9ebc1d1cc7b9f10d223d001ed332424f4800648f6e58313bd478",
           "gtqtgalaxy-1.9.0.jar": "1340bb438156cc6d6465c324608ae5244d24cd0b7d32a9ea989882602829c0bf",
           "had-enough-items-557549-8405357.jar": "40d01797ebc29ca5ceaadcaa4951af708b708f396d16b1c85c7262afdae849bd",
           "modelloader-1.0.0.jar": "ca0c44d331b19618181854119220092f5b0188203d1833da95e39d16ce8ad16f",
@@ -278,19 +276,19 @@
           "FTBMoney-1.2.0.47.jar": "e39a0e07387ea03753675670c1e7f483b030b49441e2fa5d460f02b7dea3980b",
           "FTBQuests-1202.9.0.15.jar": "3f6a674ac0d8678fd0b127e6930199f32848fe47d1689e44c72976bfb24c7385",
           "ItemFilters-1.0.4.2.jar": "cdffbb810f75db50afce9681374f0604e4c1ed2dcfe768cff5b4e17d5384166b",
-          "Pollution-1.9.0.jar": "aa0df9fa218adb6eb6eac1a0571f0c7093b7a38960659007d6ff854f80657d6f",
+          "Pollution-1.9.0.jar": "a4dfc9c0ad6656837162ddad1357bb84b0edaf41e48a47df9d4e38c1fda75ab7",
           "asmodeuscore-303101-7180991.jar": "e499bfbd7669bdaf3ad7483293af0647f1b260265b1ae51468f780b3861441b8",
           "astral-sorcery-241721-3044416.jar": "771107764cad17a30b37f683fd6889384a916981b1c8ed63826ec0a335efae86",
           "baubles-227083-2518667.jar": "b32010b2f2778aa1188585e7ead91ad46d4cb2c715f9c778a61848ba7fe51f8d",
           "blood-magic-224791-2822288.jar": "ef187aea109446bdb7b35e06958d4c6d22f5f7ceb4e5bcaeab16f3ad29fe16a5",
           "botania-225643-3330934.jar": "8962beb2c583720a83858f58bd6afc891185b50d868c712549a96b191339b52a",
           "ctm-267602-2915363.jar": "433f441dc9c0aa75a4168df832900720ddadac1f22cc3bba4e4f25ca789b268b",
-          "drtech-1.8.9.jar": "f004b5b16010e71ebaaf94ef24e3fb1c45e1de32af4934dc16ca7c5c0f5ccb20",
+          "drtech-1.8.9.jar": "255eacec8af63e7d593e71d137f334556bc3ad457b2f7f0f2b405b8886275062",
           "extrabotany-299086-3112313.jar": "68b07d9a0b23210511d603c20353c61ba2e77ea0e076d12eda3ef5a8ec6ac516",
           "galacticraft-legacy-564236-6364107.jar": "e77f62ba847ae4ecef95c4db3878b8eba1d9b05fdc9c20fac79f6bc4517e8240",
           "galaxy-space-addon-for-galacticraft-238770-7005609.jar": "a2b90ebdff7654b6f7f5e0991a6c01cd350d885f5d728fbdc2d6ba7168c4fd71",
           "gregtech-meowmel-1.12.2-2.0.0.jar": "47ffef011fbc64a78e9f3fc20d495b07f4b30d6318152ab9e328846fff4bebd4",
-          "gtqtcore-2.0.0.jar": "339572e83f439154364d2bfe3db4b128fb138c2b6f705583994a028a4d9934b3",
+          "gtqtcore-2.0.0.jar": "aa8988bb582e9ebc1d1cc7b9f10d223d001ed332424f4800648f6e58313bd478",
           "gtqtgalaxy-1.9.0.jar": "1340bb438156cc6d6465c324608ae5244d24cd0b7d32a9ea989882602829c0bf",
           "guide-api-228832-2645992.jar": "e201712ef8fadc6c4b6380939751e92fe32cad2ba2dcb717e1acb3b07e0c2125",
           "had-enough-items-557549-8405357.jar": "40d01797ebc29ca5ceaadcaa4951af708b708f396d16b1c85c7262afdae849bd",

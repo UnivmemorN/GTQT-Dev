@@ -9,8 +9,8 @@
     "client": 29
   },
   "runtimeSetSha256": {
-    "server": "3700d84bd1336b18877ab9a297b0d3eb2d4de5aa36d8f229a00ecfc9a066143a",
-    "client": "f9ab51592bc65dddb9b1bdd068d2c8dfa6aaecb774ac86ad47fca959b2c748bd"
+    "server": "508a8dd80145f94785c873bc6d767809e52d4582a4de8b52915623c5b197db07",
+    "client": "855c3b2ca12a4ff0c307a5ce938b04fe985539c013a31fc7f5677d3e0fa62e51"
   },
   "digestAlgorithm": "SHA-256 over all production entries on each side, sorted by filename in Unicode code point order; concatenate UTF-8(filename), one NUL byte, ASCII(lowercase SHA-256 hex), one LF per entry.",
   "passed": true,
@@ -82,30 +82,30 @@
   },
   "rawReceipts": {
     "serverCreateLog": {
-      "path": "work/step1-core/verification/step1-core-forge-20261216-161950-500288/create.log",
-      "sha256": "22d4c7ce9edba448343e1208fc80fcfebb12046e860e561ea3cdd79986a1184d"
+      "path": "work/step2-cleanup/verification/step2-cleanup-forge-20261216-185840-934061/create.log",
+      "sha256": "38911fce2e6c54eddede444d365aa02577bfd581818c6a8f083ac88090c70f7b"
     },
     "serverReloadLog": {
-      "path": "work/step1-core/verification/step1-core-forge-20261216-161950-500288/reload.log",
-      "sha256": "8013a4429c1da9ced1253f20daf1baf616e343d3791b02c931981c0fbf618c37"
+      "path": "work/step2-cleanup/verification/step2-cleanup-forge-20261216-185840-934061/reload.log",
+      "sha256": "67be165aad46c3a8f59a265fd69dd748d538aa66028a14409c05e3cc6f6966fb"
     },
     "clientCreate": {
-      "path": "work/step1-core/verification/step1-core-forge-20261216-161950-500288/client-create/client-result.json",
-      "sha256": "6ab726cf1d5143ac4b351682890e7c3d0f2b9a02d80c28cc27eca4f682456a0c"
+      "path": "work/step2-cleanup/verification/step2-cleanup-forge-20261216-185840-934061/client-create/client-result.json",
+      "sha256": "6cf7036e568d949a8293e1883006e74e7998da172a4599b3cd493cfeade678fc"
     },
     "clientReload": {
-      "path": "work/step1-core/verification/step1-core-forge-20261216-161950-500288/client-reload/client-result.json",
-      "sha256": "3936804a7266873a4cc0c0740616a3051d66664a462075f3952325a9ffa32c00"
+      "path": "work/step2-cleanup/verification/step2-cleanup-forge-20261216-185840-934061/client-reload/client-result.json",
+      "sha256": "2e1bc0a21f732e587d85a70037f59c957e2e2f4a0a274c92969f7a05015e71ae"
     },
     "fullResult": {
-      "path": "work/step1-core/verification/step1-core-forge-20261216-161950-500288/result.json",
-      "sha256": "8b771f821dbe59edff1fc3a1f68fea6af9099c62dbcb91ed4b138531761fec0f"
+      "path": "work/step2-cleanup/verification/step2-cleanup-forge-20261216-185840-934061/result.json",
+      "sha256": "28994ca0be8d0c45ff262cd66098b60cdf32839e00ca02ac6958b2b55318d7a0"
     },
     "sourceBuilds": {
-      "path": "work/step1-core/upstream-builds.json",
-      "sha256": "065da1e97e2d466206403fa4b80d24a42f8d6f25c58b310dac699615f863b643"
+      "path": "work/step2-cleanup/upstream-builds.json",
+      "sha256": "002820da619ed3c26cd2d466c4c9f3c413c66242121afb70a55d89296c0f40d3"
     }
   },
-  "verificationSha256": "8b771f821dbe59edff1fc3a1f68fea6af9099c62dbcb91ed4b138531761fec0f",
-  "upstreamBuildReceiptSha256": "065da1e97e2d466206403fa4b80d24a42f8d6f25c58b310dac699615f863b643"
+  "verificationSha256": "28994ca0be8d0c45ff262cd66098b60cdf32839e00ca02ac6958b2b55318d7a0",
+  "upstreamBuildReceiptSha256": "002820da619ed3c26cd2d466c4c9f3c413c66242121afb70a55d89296c0f40d3"
 }
