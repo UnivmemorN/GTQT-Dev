@@ -5,12 +5,12 @@
   "forge": "14.23.5.2860",
   "java": "1.8.0_512",
   "runtimeCounts": {
-    "server": 28,
-    "client": 29
+    "server": 25,
+    "client": 26
   },
   "runtimeSetSha256": {
-    "server": "508a8dd80145f94785c873bc6d767809e52d4582a4de8b52915623c5b197db07",
-    "client": "855c3b2ca12a4ff0c307a5ce938b04fe985539c013a31fc7f5677d3e0fa62e51"
+    "server": "539b4476407bd07010c36c52b1634ec618cdea6bf2e3d1b4df8d32400c39f495",
+    "client": "ba3fa4d254bc4338bef29964828834c0ce877892f58885eb1014ad5fa22b4b8d"
   },
   "digestAlgorithm": "SHA-256 over all production entries on each side, sorted by filename in Unicode code point order; concatenate UTF-8(filename), one NUL byte, ASCII(lowercase SHA-256 hex), one LF per entry.",
   "passed": true,
@@ -71,9 +71,6 @@
     "qtfuturemc": "1.0.0",
     "extrabotany": "60",
     "ftblib": "5.4.7.2",
-    "itemfilters": "1.0.4.2",
-    "ftbquests": "1202.9.0.15",
-    "ftbmoney": "1.2.0.47",
     "galaxyspace": "2.2.0",
     "gtqtgalaxy": "1.9.0",
     "modelloader": "1.0.0",
@@ -82,30 +79,30 @@
   },
   "rawReceipts": {
     "serverCreateLog": {
-      "path": "work/step2-cleanup/verification/step2-cleanup-forge-20261216-185840-934061/create.log",
-      "sha256": "38911fce2e6c54eddede444d365aa02577bfd581818c6a8f083ac88090c70f7b"
+      "path": "work/step3-cleanroom-fullpack/verification/step3-quantumhue-forge-20261216-233045-729217/create.log",
+      "sha256": "e1248273fcd0bed4267c9ee5e8dcb5e663d640963bd9b67be7f932e78fce25b9"
     },
     "serverReloadLog": {
-      "path": "work/step2-cleanup/verification/step2-cleanup-forge-20261216-185840-934061/reload.log",
-      "sha256": "67be165aad46c3a8f59a265fd69dd748d538aa66028a14409c05e3cc6f6966fb"
+      "path": "work/step3-cleanroom-fullpack/verification/step3-quantumhue-forge-20261216-233045-729217/reload.log",
+      "sha256": "44c4cefbe9fa623864d1b19a80284df21ec03cc19d7cead6263516d94686abea"
     },
     "clientCreate": {
-      "path": "work/step2-cleanup/verification/step2-cleanup-forge-20261216-185840-934061/client-create/client-result.json",
-      "sha256": "6cf7036e568d949a8293e1883006e74e7998da172a4599b3cd493cfeade678fc"
+      "path": "work/step3-cleanroom-fullpack/verification/step3-quantumhue-forge-20261216-233045-729217/client-create/client-result.json",
+      "sha256": "d9522de830d7d2158b3b685e3e26eb450b35b48b4c1bddfb0b8f7ce6e6954556"
     },
     "clientReload": {
-      "path": "work/step2-cleanup/verification/step2-cleanup-forge-20261216-185840-934061/client-reload/client-result.json",
-      "sha256": "2e1bc0a21f732e587d85a70037f59c957e2e2f4a0a274c92969f7a05015e71ae"
+      "path": "work/step3-cleanroom-fullpack/verification/step3-quantumhue-forge-20261216-233045-729217/client-reload/client-result.json",
+      "sha256": "589ff313abdbc81f5d07b8348bbceb4fb74e0cd822280feeaff08ff6a2b6e15b"
     },
     "fullResult": {
-      "path": "work/step2-cleanup/verification/step2-cleanup-forge-20261216-185840-934061/result.json",
-      "sha256": "28994ca0be8d0c45ff262cd66098b60cdf32839e00ca02ac6958b2b55318d7a0"
+      "path": "work/step3-cleanroom-fullpack/verification/step3-quantumhue-forge-20261216-233045-729217/result.json",
+      "sha256": "35427ae4acdc9078124797c244169d17a9532eba26eee4fa5088e48bef2d8800"
     },
     "sourceBuilds": {
-      "path": "work/step2-cleanup/upstream-builds.json",
-      "sha256": "002820da619ed3c26cd2d466c4c9f3c413c66242121afb70a55d89296c0f40d3"
+      "path": "work/step3-cleanroom-fullpack/upstream-builds.json",
+      "sha256": "bb46c997a68e0f3fdc4a2e5f344c9af7f270d1fd32483ef022461747d45b764e"
     }
   },
-  "verificationSha256": "28994ca0be8d0c45ff262cd66098b60cdf32839e00ca02ac6958b2b55318d7a0",
-  "upstreamBuildReceiptSha256": "002820da619ed3c26cd2d466c4c9f3c413c66242121afb70a55d89296c0f40d3"
+  "verificationSha256": "35427ae4acdc9078124797c244169d17a9532eba26eee4fa5088e48bef2d8800",
+  "upstreamBuildReceiptSha256": "bb46c997a68e0f3fdc4a2e5f344c9af7f270d1fd32483ef022461747d45b764e"
 }
