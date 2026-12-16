@@ -1,6 +1,6 @@
 {
   "profile": "gtqt19",
-  "testedOn": "2026-12-11",
+  "testedOn": "2026-12-16",
   "minecraft": "1.12.2",
   "forge": "14.23.5.2860",
   "java": "1.8.0_512",
@@ -9,8 +9,8 @@
     "client": 29
   },
   "runtimeSetSha256": {
-    "server": "729c7e652d687acf5f9a57851454c90e462b8c4c3195e8aa28863c90718462e2",
-    "client": "24806353f0ac8058f6dd7312d5eab7dba6409650dee578ff1b4ea3a19db8a5b6"
+    "server": "50a27948375504b3f66ecb5c48884bec5ccabe6bb09ee271ea464d54de317997",
+    "client": "0974bd4e59b55a5befeb7d829110e89f3c1d6516c913fb126a1c04bee8ad0bd4"
   },
   "digestAlgorithm": "SHA-256 over all production entries on each side, sorted by filename in Unicode code point order; concatenate UTF-8(filename), one NUL byte, ASCII(lowercase SHA-256 hex), one LF per entry.",
   "passed": true,
@@ -78,34 +78,34 @@
     "gtqtgalaxy": "1.9.0",
     "modelloader": "1.0.0",
     "pollution": "0.0.1-beta",
-    "quantumhue": "1.1.0"
+    "quantumhue": "1.1.2"
   },
   "rawReceipts": {
     "serverCreateLog": {
-      "path": "work/refresh-1211/verification/dev-forge-20261211-143540-654745/create.log",
-      "sha256": "4a247945bcf846828f16b12df1c8d476ad0bf325f285a7faecee3c121af25354"
+      "path": "work/refresh-1216/verification/dev-forge-20261216-124857-658486/create.log",
+      "sha256": "4ad8c4411b46da6cdcb90af491c52fc79cde9ec8e4268df12bac49613f170533"
     },
     "serverReloadLog": {
-      "path": "work/refresh-1211/verification/dev-forge-20261211-143540-654745/reload.log",
-      "sha256": "70f86f64ca8cd95f0147b167421e62fec076eb4551bb3e5679836b73c6383020"
+      "path": "work/refresh-1216/verification/dev-forge-20261216-124857-658486/reload.log",
+      "sha256": "763ebfb851327ed3c15c74db5e2687143c09b771ed95462d73035eda0132c669"
     },
     "clientCreate": {
-      "path": "work/refresh-1211/verification/dev-forge-20261211-143540-654745/client-create/client-result.json",
-      "sha256": "fde1e41dace20d6b006ac906ab95fce2823fe928829343d00e48200f45b0532b"
+      "path": "work/refresh-1216/verification/dev-forge-20261216-124857-658486/client-create/client-result.json",
+      "sha256": "4e8849119cf09347b05bf2959394384cdde301c6bcbb9fd2f744e93ede354114"
     },
     "clientReload": {
-      "path": "work/refresh-1211/verification/dev-forge-20261211-143540-654745/client-reload/client-result.json",
-      "sha256": "abc7eddf8fddd3347f8b8b8dfd3f0851dff28f6110f24fed3c3c65776b770786"
+      "path": "work/refresh-1216/verification/dev-forge-20261216-124857-658486/client-reload/client-result.json",
+      "sha256": "66d9db122cc01f16bb2bdd5881d7e4afbbfb1693798f460007af5f2eaab24d02"
     },
     "fullResult": {
-      "path": "work/refresh-1211/verification/dev-forge-20261211-143540-654745/result.json",
-      "sha256": "31aa44e36454ec9322f6d94b3a6e58da179ad1992bd06b087f6da2695e07ad63"
+      "path": "work/refresh-1216/verification/dev-forge-20261216-124857-658486/result.json",
+      "sha256": "c4c6dccca17ad4ca806f07a6266e67eeab7859b3b799b34c3b7e803be8cc7e0f"
     },
     "sourceBuilds": {
-      "path": "work/refresh-1211/upstream-wave2.json",
-      "sha256": "230ba0c4f7085f0871e083285812b35bf78e1b85e0acda9583dfbd152a8d2c47"
+      "path": "work/refresh-1216/upstream-builds.json",
+      "sha256": "a5405854d4593efef4f6b57053dd6bd00d7971cc96de951c6b39ba208e5e9ae9"
     }
   },
-  "verificationSha256": "31aa44e36454ec9322f6d94b3a6e58da179ad1992bd06b087f6da2695e07ad63",
-  "upstreamBuildReceiptSha256": "230ba0c4f7085f0871e083285812b35bf78e1b85e0acda9583dfbd152a8d2c47"
+  "verificationSha256": "c4c6dccca17ad4ca806f07a6266e67eeab7859b3b799b34c3b7e803be8cc7e0f",
+  "upstreamBuildReceiptSha256": "a5405854d4593efef4f6b57053dd6bd00d7971cc96de951c6b39ba208e5e9ae9"
 }
