@@ -14,7 +14,7 @@
     },
     "gtqtcore": {
       "repo": "GTQT/GTQTCore",
-      "rev": "639f3a950146909d65ff8edc0034b50daabcf979",
+      "rev": "d5d3ecea5a6f40a8e770673e408842f97f88ea94",
       "modIds": [
         "gtqtcore"
       ],
@@ -262,7 +262,7 @@
           "galacticraft-legacy-564236-6364107.jar": "e77f62ba847ae4ecef95c4db3878b8eba1d9b05fdc9c20fac79f6bc4517e8240",
           "galaxy-space-addon-for-galacticraft-238770-7005609.jar": "a2b90ebdff7654b6f7f5e0991a6c01cd350d885f5d728fbdc2d6ba7168c4fd71",
           "gregtech-meowmel-1.12.2-2.0.0.jar": "47ffef011fbc64a78e9f3fc20d495b07f4b30d6318152ab9e328846fff4bebd4",
-          "gtqtcore-2.0.0.jar": "3c81daecddb71f6def4e8f6f99cd381735a9d211ec3f17295738cbc48704ce48",
+          "gtqtcore-2.0.0.jar": "339572e83f439154364d2bfe3db4b128fb138c2b6f705583994a028a4d9934b3",
           "gtqtgalaxy-1.9.0.jar": "1340bb438156cc6d6465c324608ae5244d24cd0b7d32a9ea989882602829c0bf",
           "had-enough-items-557549-8405357.jar": "40d01797ebc29ca5ceaadcaa4951af708b708f396d16b1c85c7262afdae849bd",
           "modelloader-1.0.0.jar": "ca0c44d331b19618181854119220092f5b0188203d1833da95e39d16ce8ad16f",
@@ -290,7 +290,7 @@
           "galacticraft-legacy-564236-6364107.jar": "e77f62ba847ae4ecef95c4db3878b8eba1d9b05fdc9c20fac79f6bc4517e8240",
           "galaxy-space-addon-for-galacticraft-238770-7005609.jar": "a2b90ebdff7654b6f7f5e0991a6c01cd350d885f5d728fbdc2d6ba7168c4fd71",
           "gregtech-meowmel-1.12.2-2.0.0.jar": "47ffef011fbc64a78e9f3fc20d495b07f4b30d6318152ab9e328846fff4bebd4",
-          "gtqtcore-2.0.0.jar": "3c81daecddb71f6def4e8f6f99cd381735a9d211ec3f17295738cbc48704ce48",
+          "gtqtcore-2.0.0.jar": "339572e83f439154364d2bfe3db4b128fb138c2b6f705583994a028a4d9934b3",
           "gtqtgalaxy-1.9.0.jar": "1340bb438156cc6d6465c324608ae5244d24cd0b7d32a9ea989882602829c0bf",
           "guide-api-228832-2645992.jar": "e201712ef8fadc6c4b6380939751e92fe32cad2ba2dcb717e1acb3b07e0c2125",
           "had-enough-items-557549-8405357.jar": "40d01797ebc29ca5ceaadcaa4951af708b708f396d16b1c85c7262afdae849bd",
