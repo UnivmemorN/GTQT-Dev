@@ -54,13 +54,16 @@ REMOVE_BOTH = {
 }
 
 REMOVE_SERVER_ONLY = {
-    # Client-only HUD/mixin mod previously misplaced on server
+    # Client-only HUD/audio/render mods and their client-only library dependency
     "Durability101-forge-1.12-0.0.5.jar",
+    "soundphysics-1.1.17.jar",
+    "ctm-267602-2915363.jar",
+    "OreLib-1.12.2-3.6.0.1.jar",
 }
 
 REMOVE_CLIENT_ONLY = {
     # Note: jecharacters MUST stay paired with hecharacters (TransformerHei extends jecharacters)
-    # Superseded by QuantumHue 1.1.2 built-in modules
+    # Superseded by QuantumHue 1.1.2 built-in modules & TimeHistory Cleanroom fix
     "modernsplash-1.4.0.jar",
     "fancymenu_forge_2.14.9_MC_1.12-1.12.2.jar",
     "betterchat-1.4.jar",
@@ -68,6 +71,18 @@ REMOVE_CLIENT_ONLY = {
     "IGIExtended-1.12.2-1.1.jar",
     "IGI-Thaumcraft-1.0a.jar",
     "IGI-BloodMagic-1.2.jar",
+    "gtqt-cleanroom-quantumhue-timer-1.0.0.jar",
+}
+
+# Unify 7 identical-SHA-256 server JAR filenames to match client canonical slug names
+CANONICAL_MOD_NAMES = {
+    "Baubles-1.12-1.5.2.jar": "baubles-227083-2518667.jar",
+    "BloodMagic-1.12.2-2.4.3-105.jar": "blood-magic-224791-2822288.jar",
+    "Botania r1.10-364.4.jar": "botania-225643-3330934.jar",
+    "ExtraBotany-r1.1-60-beta-hotfix.jar": "extrabotany-299086-3112313.jar",
+    "Guide-API-1.12-2.1.8-63.jar": "guide-api-228832-2645992.jar",
+    "Thaumcraft-1.12.2-6.1.BETA26.jar": "thaumcraft-223628-2629023.jar",
+    "astralsorcery-1.12.2-1.10.27.jar": "astral-sorcery-241721-3044416.jar",
 }
 
 REPLACE_JARS = {
@@ -159,7 +174,8 @@ def stage_side(side: str) -> dict:
     for jar in sorted((src / "mods").glob("*.jar")):
         if jar.name in omitted:
             continue
-        shutil.copyfile(jar, dst / "mods" / jar.name)
+        dst_name = CANONICAL_MOD_NAMES.get(jar.name, jar.name)
+        shutil.copyfile(jar, dst / "mods" / dst_name)
 
     for name, jar_path in (*REPLACE_JARS.items(), *ADD_JARS.items()):
         if not jar_path.is_file():
@@ -189,6 +205,17 @@ def main() -> None:
         shutil.rmtree(OUT)
     OUT.mkdir(parents=True)
     lock = {side: stage_side(side) for side in ("server", "client")}
+    server_only = sorted(set(lock["server"]) - set(lock["client"]))
+    if server_only:
+        raise RuntimeError(f"Server-only or filename-mismatched JARs detected: {server_only}")
+    mismatched_hashes = [
+        name for name, h in lock["server"].items() if lock["client"].get(name) != h
+    ]
+    if mismatched_hashes:
+        raise RuntimeError(f"Server/client SHA-256 mismatch for JARs: {mismatched_hashes}")
+    for side in ("server", "client"):
+        if "gtqt-cleanroom-quantumhue-timer-1.0.0.jar" in lock[side]:
+            raise RuntimeError(f"Retired QuantumHue timer shim leaked into {side}")
     (OUT / "runtime-lock.json").write_text(json.dumps(lock, indent=2) + "\n", encoding="utf-8")
     groovy_files = len([p for p in (OUT / "server/groovy").rglob("*") if p.is_file()])
     zs_files = len(list(OUT.rglob("*.zs")))

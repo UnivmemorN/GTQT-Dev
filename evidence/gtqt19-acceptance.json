@@ -9,8 +9,8 @@
     "client": 26
   },
   "runtimeSetSha256": {
-    "server": "c524d89bec6f6237e0986a28eee000a0e7b8b4277a493419ef6bc89da3690307",
-    "client": "d9a3dbcc7d4a4ad9b2466759c5ecd6bd7ea8903a6b458278636a9cc4bbd73113"
+    "server": "7ded3d202e747cba63dad42f0d0ef56023e6840a13db4dcb821fbb8ea6a70e13",
+    "client": "f5244f0187d123c41669f086379ab270600edba5763c210d38c2d12923bcf9e2"
   },
   "digestAlgorithm": "SHA-256 over all production entries on each side, sorted by filename in Unicode code point order; concatenate UTF-8(filename), one NUL byte, ASCII(lowercase SHA-256 hex), one LF per entry.",
   "passed": true,
@@ -79,30 +79,30 @@
   },
   "rawReceipts": {
     "serverCreateLog": {
-      "path": "work/step3-cleanroom-fullpack/verification/phase2-final-forge-20261217-092437-107343/create.log",
-      "sha256": "87ebcac7f5e146f52e8bd403a355db17ad5683856517870522ea5aa368857a22"
+      "path": "work/step3-cleanroom-fullpack/verification/mod-alloc-forge-20261217-094939-427607/create.log",
+      "sha256": "1be16cf70cd3bf899a624e9a2a785517ba4b169314f4f9e131dfdb4f82811dea"
     },
     "serverReloadLog": {
-      "path": "work/step3-cleanroom-fullpack/verification/phase2-final-forge-20261217-092437-107343/reload.log",
-      "sha256": "62ecd493be2ddb7a324d2117886522ffaf06314571a89042e90de1d8af64ed2a"
+      "path": "work/step3-cleanroom-fullpack/verification/mod-alloc-forge-20261217-094939-427607/reload.log",
+      "sha256": "1a01082caa979697fb834666b96d9c517f4ee2fc60133ddad732907ca71921f1"
     },
     "clientCreate": {
-      "path": "work/step3-cleanroom-fullpack/verification/phase2-final-forge-20261217-092437-107343/client-create/client-result.json",
-      "sha256": "1f5d85af3dfb512d76d6f1e8406f43d43f23a895beace49f356f15138f7796cb"
+      "path": "work/step3-cleanroom-fullpack/verification/mod-alloc-forge-20261217-094939-427607/client-create/client-result.json",
+      "sha256": "0b33c3066492c92b4dec9ac0eb772e0f2bab4b7d07df257aafa7d2b37ddbeddc"
     },
     "clientReload": {
-      "path": "work/step3-cleanroom-fullpack/verification/phase2-final-forge-20261217-092437-107343/client-reload/client-result.json",
-      "sha256": "0b6bb69600739ae5681d764eeb859d1699cee687380c6d30afe13865ff844757"
+      "path": "work/step3-cleanroom-fullpack/verification/mod-alloc-forge-20261217-094939-427607/client-reload/client-result.json",
+      "sha256": "ffc0ec6e758108cd05f1da4f996541d0ec62461912d294801ca5dd763202e02f"
     },
     "fullResult": {
-      "path": "work/step3-cleanroom-fullpack/verification/phase2-final-forge-20261217-092437-107343/result.json",
-      "sha256": "1d7ad2a0a0acddaef769e1a54c4fd400809a12e26fef268686f7dc41cc606954"
+      "path": "work/step3-cleanroom-fullpack/verification/mod-alloc-forge-20261217-094939-427607/result.json",
+      "sha256": "6378f9dce9449ff74bcdb1efcab85845c76e4510b771ba8fdf28c65ca27da257"
     },
     "sourceBuilds": {
       "path": "work/step3-cleanroom-fullpack/upstream-builds.json",
-      "sha256": "11076e7d7334bf3da9602047a31d9a83734cc3a687879ef497faf8e4010f2774"
+      "sha256": "a190b0fcf68803e4efb31e896c8b6e363220f22d06c3ac7be450362ebdd3c01d"
     }
   },
-  "verificationSha256": "1d7ad2a0a0acddaef769e1a54c4fd400809a12e26fef268686f7dc41cc606954",
-  "upstreamBuildReceiptSha256": "11076e7d7334bf3da9602047a31d9a83734cc3a687879ef497faf8e4010f2774"
+  "verificationSha256": "6378f9dce9449ff74bcdb1efcab85845c76e4510b771ba8fdf28c65ca27da257",
+  "upstreamBuildReceiptSha256": "a190b0fcf68803e4efb31e896c8b6e363220f22d06c3ac7be450362ebdd3c01d"
 }

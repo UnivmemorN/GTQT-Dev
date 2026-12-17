@@ -22,7 +22,7 @@
     },
     "quantumhue": {
       "repo": "GTQT/QuantumHue-Visualizer",
-      "rev": "3a10154c9bef72b818cd5ad975424ed00c275df1",
+      "rev": "65ea36977f7946399339c48a804ca1f3d087760f",
       "modIds": [
         "quantumhue"
       ],
@@ -241,7 +241,7 @@
           "had-enough-items-557549-8405357.jar": "40d01797ebc29ca5ceaadcaa4951af708b708f396d16b1c85c7262afdae849bd",
           "modelloader-1.0.0.jar": "ca0c44d331b19618181854119220092f5b0188203d1833da95e39d16ce8ad16f",
           "modularui-3.1.5.jar": "faed2f57c620b180f7730ea4767a7bfde7a54a94997626577ed53cd264616ce4",
-          "quantumhue-1.1.2.jar": "cf105bcbee361bf914fcd920aa547979aff5e597187354fd156db233c7bbcdc0",
+          "quantumhue-1.1.2.jar": "76d8f2f4f110c2c5f51f04e73893736cfc77b00e002a53f5f5fbad395757c0bf",
           "the-one-probe-community-edition-885670-8547575.jar": "d5220230f8dd9a90811eb9e7d50b982ad1582ae233b447fa204b489e33289815"
         },
         "client": {
@@ -267,7 +267,7 @@
           "had-enough-items-557549-8405357.jar": "40d01797ebc29ca5ceaadcaa4951af708b708f396d16b1c85c7262afdae849bd",
           "modelloader-1.0.0.jar": "ca0c44d331b19618181854119220092f5b0188203d1833da95e39d16ce8ad16f",
           "modularui-3.1.5.jar": "faed2f57c620b180f7730ea4767a7bfde7a54a94997626577ed53cd264616ce4",
-          "quantumhue-1.1.2.jar": "cf105bcbee361bf914fcd920aa547979aff5e597187354fd156db233c7bbcdc0",
+          "quantumhue-1.1.2.jar": "76d8f2f4f110c2c5f51f04e73893736cfc77b00e002a53f5f5fbad395757c0bf",
           "thaumcraft-223628-2629023.jar": "9425f8643581b27ff8845b087c8bc6fc10425a32942f1a3f0e265ce6b38f7b5f",
           "thaumic-jei-285492-2705304.jar": "b9bef5de98638fe1497cc28de6414860ffc77962d93974d10ba44af3ad77fdce",
           "the-one-probe-community-edition-885670-8547575.jar": "d5220230f8dd9a90811eb9e7d50b982ad1582ae233b447fa204b489e33289815"
