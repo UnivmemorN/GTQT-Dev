@@ -28,6 +28,7 @@ WORLD = "cleanroom-step3"
 
 if str(HERE) not in sys.path:
     sys.path.insert(0, str(HERE))
+import stage_cleanroom_pack as stg
 import verify_batch as batch
 
 VALID_MODES = ("empty", "fixtures", "no-groovy")
@@ -38,6 +39,30 @@ MC_FORMATTING_RE = re.compile(r"\u00a7[0-9a-fk-orA-FK-OR]")
 NUMBER_TOKEN_RE = re.compile(r"[+-]?\d+(?:\.\d+)?")
 FML_REGISTRY_HEADER_RE = re.compile(r"Registry Name\s*:\s*(\S+)")
 FML_REGISTRY_ENTRY_RE = re.compile(r"Registry:\s+\d+\s+([a-z0-9_.-]+:[a-z0-9_./-]+)\s+([^\s@]+)")
+INVALID_RECIPE_MAP_RE = re.compile(r"Invalid recipe for recipe map\b")
+DUPLICATE_RECIPE_KEY_RE = re.compile(r"Tried to register recipe, .*, with duplicate key")
+HARD_MIXIN_CLASS_TARGETS = (
+    r"MixinModelManager|ChunkRenderPassMixin|AdvancedIngredientGridMixin|LocaleMixin"
+)
+HARD_MIXIN_MOD_TARGETS = r"Nothirium|RenderLib|Naughthirium"
+MIXIN_FAILURE_KEYWORDS = (
+    r"Mixin apply .*? failed|cannot inject|InvalidInjectionException|"
+    r"MixinApplyError|MixinTransformerError|InjectionError|"
+    r"Critical injection failure|MixinPrepareError|InvalidMixinException"
+)
+HARD_MIXIN_ERROR_RE = re.compile(
+    rf"(?:{HARD_MIXIN_CLASS_TARGETS}).*?(?:failed|{MIXIN_FAILURE_KEYWORDS})"
+    rf"|(?:{HARD_MIXIN_MOD_TARGETS}).*?(?:{MIXIN_FAILURE_KEYWORDS}|mixin[^\r\n]*failed)"
+    rf"|(?:{MIXIN_FAILURE_KEYWORDS}).*?(?:{HARD_MIXIN_CLASS_TARGETS}|{HARD_MIXIN_MOD_TARGETS})",
+    re.IGNORECASE,
+)
+GT_NOTHIRIUM_MIXIN_RE = re.compile(
+    r"(?:Adding \[mixins\.gregtech\.nothirium\.json\]|Preparing config mixins\.gregtech\.nothirium\.json|"
+    r"APPLY mixins\.gregtech\.nothirium\.json:ChunkRenderPassMixin)"
+)
+PACK_LANG_OVERLAY_RE = re.compile(
+    r"\[PackLangOverlay\]\s+Reapplied\s+([1-9]\d*)\s+lang entries from domain 'gtqtpackcompat'"
+)
 
 EXPECTED_FIXTURE_FILES = (
     "postInit/Example01AddCrafting.groovy",
@@ -228,6 +253,82 @@ def collect_crash_reports(directory: Path, root: Path) -> list:
     return [p.relative_to(root).as_posix() for p in sorted(directory.rglob("crash-*.txt")) if p.is_file()]
 
 
+def audit_runtime_log_errors(log_sources: list[tuple[str, Path]]) -> dict:
+    """Scan server and client runtime logs for hard-failure recipe and mixin errors."""
+    invalid_recipe_maps = []
+    duplicate_recipe_keys = []
+    mixin_injection_errors = []
+    seen = set()
+
+    for label, path in log_sources:
+        if not path.is_file():
+            continue
+        for raw_line in path.read_text(encoding="utf-8", errors="replace").splitlines():
+            line = raw_line.strip()
+            if not line:
+                continue
+            if INVALID_RECIPE_MAP_RE.search(line):
+                key = ("invalid_recipe_map", label, line)
+                if key not in seen:
+                    seen.add(key)
+                    invalid_recipe_maps.append({"log": label, "line": line})
+            if DUPLICATE_RECIPE_KEY_RE.search(line):
+                key = ("duplicate_recipe_key", label, line)
+                if key not in seen:
+                    seen.add(key)
+                    duplicate_recipe_keys.append({"log": label, "line": line})
+            if HARD_MIXIN_ERROR_RE.search(line):
+                key = ("mixin_injection_error", label, line)
+                if key not in seen:
+                    seen.add(key)
+                    mixin_injection_errors.append({"log": label, "line": line})
+
+    return {
+        "invalidRecipeMapErrors": invalid_recipe_maps,
+        "duplicateRecipeKeyErrors": duplicate_recipe_keys,
+        "mixinInjectionErrors": mixin_injection_errors,
+    }
+
+
+def audit_client_runtime_markers(client_logs_dir: Path) -> dict:
+    """Verify positive client runtime markers for Nothirium/RenderLib/Naughthirium, GT compat, and PackLangOverlay."""
+    combined_parts = []
+    for fname in ("latest.log", "debug.log", "cleanmix.log"):
+        path = client_logs_dir / fname
+        if path.is_file():
+            combined_parts.append(path.read_text(encoding="utf-8", errors="replace"))
+    combined = "\n".join(combined_parts)
+
+    loaded_mods = {}
+    missing_mods = []
+    for spec in stg.CLIENT_ONLY_RENDERER_SPECS:
+        modid = spec["modid"]
+        jar_name = spec["filename"]
+        # Match FML @Mod enablement/loading or CleanMix early/late mixin config activation
+        # (naughthirium 3.0.0 is a pure FMLCorePlugin + MixinBooter loader with no @Mod class).
+        mod_re = re.compile(
+            rf"(?:\[FML\]:\s+Enabling mod {re.escape(modid)}\b|"
+            rf"\[FML\]:\s+{re.escape(modid)}\([^)]*\):\s*{re.escape(jar_name)}\b|"
+            rf"\[FML\]:\s+Identified a mod[^\r\n]*\b{re.escape(modid)}\b|"
+            rf"\[CleanMix\]:\s+Adding \[mixins\.{re.escape(modid)}(?:\.late)?\.json\] mixin configuration\.)",
+            re.IGNORECASE,
+        )
+        m = mod_re.search(combined)
+        loaded_mods[modid] = m.group(0).strip() if m else None
+        if not m:
+            missing_mods.append(modid)
+
+    gt_nothi_match = GT_NOTHIRIUM_MIXIN_RE.search(combined)
+    overlay_matches = [int(m.group(1)) for m in PACK_LANG_OVERLAY_RE.finditer(combined)]
+
+    return {
+        "clientLoadedNothiriumMods": loaded_mods,
+        "missingClientNothiriumMods": missing_mods,
+        "gtNothiriumMixinMarker": gt_nothi_match.group(0) if gt_nothi_match else None,
+        "packLangOverlayAppliedCounts": overlay_matches,
+    }
+
+
 def evaluate_failures(record: dict, mode: str = None) -> list:
     resolved_mode = mode if mode is not None else record.get("mode", "empty")
     failures = []
@@ -331,6 +432,40 @@ def evaluate_failures(record: dict, mode: str = None) -> list:
     elif len(active_banned) != 0:
         failures.append(f"activeBannedLateRecipes ({len(active_banned)}): {sorted(active_banned.items())}")
 
+    for field, label in (
+        ("invalidRecipeMapErrors", "invalidRecipeMapErrors"),
+        ("duplicateRecipeKeyErrors", "duplicateRecipeKeyErrors"),
+        ("mixinInjectionErrors", "mixinInjectionErrors"),
+    ):
+        hits = record.get(field)
+        if hits is None:
+            failures.append(f"missing {label} audit")
+        elif len(hits) != 0:
+            sample = hits[0].get("line", str(hits[0])) if isinstance(hits[0], dict) else str(hits[0])
+            failures.append(f"{label} ({len(hits)}): {sample}")
+
+    nothi_staging = record.get("nothiriumStagingAudit")
+    if not isinstance(nothi_staging, dict):
+        failures.append("missing nothiriumStagingAudit")
+    else:
+        if nothi_staging.get("serverLeaks"):
+            failures.append(f"nothirium server leaks: {nothi_staging['serverLeaks']}")
+        if nothi_staging.get("clientIssues"):
+            failures.append(f"nothirium client staging issues: {nothi_staging['clientIssues']}")
+
+    missing_nothi_mods = record.get("missingClientNothiriumMods")
+    if missing_nothi_mods is None:
+        failures.append("missing client Nothirium/RenderLib/Naughthirium load audit")
+    elif len(missing_nothi_mods) != 0:
+        failures.append(f"client failed to load required Nothirium stack mods: {missing_nothi_mods}")
+
+    if not record.get("gtNothiriumMixinMarker"):
+        failures.append("missing GregTech mixins.gregtech.nothirium.json / ChunkRenderPassMixin client load marker")
+
+    overlay_counts = record.get("packLangOverlayAppliedCounts")
+    if not overlay_counts or max(overlay_counts) <= 0:
+        failures.append(f"missing positive PackLangOverlay client reload marker: {overlay_counts}")
+
     return failures
 
 
@@ -395,6 +530,7 @@ def main(argv=None) -> None:
     client_groovy_jars = list_groovy_jars(client_src)
     server_groovy_scripts = list_groovy_scripts(server_src)
     client_groovy_scripts = list_groovy_scripts(client_src)
+    nothirium_staging_audit = stg.audit_nothirium_stack_isolation(server_src / "mods", client_src / "mods")
 
     print("EVIDENCE", result, flush=True)
     record = {
@@ -410,6 +546,7 @@ def main(argv=None) -> None:
         "clientGroovyJars": client_groovy_jars,
         "serverGroovyScripts": server_groovy_scripts,
         "clientGroovyScripts": client_groovy_scripts,
+        "nothiriumStagingAudit": nothirium_staging_audit,
         "passed": False,
     }
     run_error = None
@@ -530,6 +667,20 @@ def main(argv=None) -> None:
                     CLIENT_FIXTURE_MARKERS,
                 )
             record.update(audit_banned_late_recipes(result / "client" / "game" / "logs" / "debug.log"))
+            record.update(
+                audit_runtime_log_errors(
+                    [
+                        ("console.log", log),
+                        ("server-logs/latest.log", result / "server-logs" / "latest.log"),
+                        ("server-logs/cleanmix.log", result / "server-logs" / "cleanmix.log"),
+                        ("server-logs/debug.log", result / "server-logs" / "debug.log"),
+                        ("client/game/logs/latest.log", result / "client" / "game" / "logs" / "latest.log"),
+                        ("client/game/logs/cleanmix.log", result / "client" / "game" / "logs" / "cleanmix.log"),
+                        ("client/game/logs/debug.log", result / "client" / "game" / "logs" / "debug.log"),
+                    ]
+                )
+            )
+            record.update(audit_client_runtime_markers(result / "client" / "game" / "logs"))
             failures = evaluate_failures(record, mode=args.mode)
             record["failures"] = failures
             record["passed"] = len(failures) == 0
@@ -540,6 +691,9 @@ def main(argv=None) -> None:
         f"groovyErrors=({record['groovyServerErrors']}S/{record['groovyClientErrors']}C) "
         f"groovyWarnings=({record['groovyServerWarnings']}S/{record['groovyClientWarnings']}C) "
         f"activeBannedLate={len(record.get('activeBannedLateRecipes') or {})} "
+        f"invalidRecipeMaps={len(record.get('invalidRecipeMapErrors') or ())} "
+        f"dupRecipeKeys={len(record.get('duplicateRecipeKeyErrors') or ())} "
+        f"mixinErrors={len(record.get('mixinInjectionErrors') or ())} "
         f"passed={record['passed']}",
         flush=True,
     )

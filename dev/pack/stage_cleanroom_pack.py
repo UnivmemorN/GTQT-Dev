@@ -4,9 +4,17 @@ from fnmatch import fnmatchcase
 import hashlib
 import json
 from pathlib import Path
+import re
 import shutil
+import sys
+import zipfile
 
-DEV = Path(__file__).resolve().parents[2]
+HERE = Path(__file__).resolve().parent
+DEV = HERE.parents[1]
+if str(HERE) not in sys.path:
+    sys.path.insert(0, str(HERE))
+import audit_pack_lang
+
 BASE = DEV / "work/full-pack-upstream-refresh/pack-supergiant"
 PACK_GROOVY = Path(r"D:\GTQT-Pack\overrides\groovy")
 PACK_CONFIG_ROOT = Path(r"D:\GTQT-Pack\overrides\config")
@@ -14,6 +22,9 @@ PACK_POLLUTION_CFG = PACK_CONFIG_ROOT / "pollution.cfg"
 PACK_JEIINTEGRATION_CFG = PACK_CONFIG_ROOT / "jeiintegration.cfg"
 PACK_MOREFURNACES_CFG = PACK_CONFIG_ROOT / "morefurnaces.cfg"
 PACK_GALAXYSPACE_CORE_CONF = PACK_CONFIG_ROOT / "GalaxySpace/core.conf"
+PACK_STELLAR_CORE_CFG = PACK_CONFIG_ROOT / "stellar_core.cfg"
+PACK_LOLIASM_CFG = PACK_CONFIG_ROOT / "loliasm.cfg"
+PACK_VINTAGEFIX_PROPS = PACK_CONFIG_ROOT / "vintagefix.properties"
 GREGTECH_BUILD_JAR = DEV / "work/circuit-name-gt/GregTech/build/libs/gregtech-meowmel-1.12.2-2.0.0.jar"
 GREGTECH_GTQT19_MIRROR_JAR = DEV / "work/gtqt19/server/mods/gregtech-meowmel-1.12.2-2.0.0.jar"
 OUT = DEV / "work/step3-cleanroom-fullpack/pack"
@@ -46,6 +57,47 @@ PACK_CONFIG_SPECS = (
         PACK_GALAXYSPACE_CORE_CONF,
         "config/GalaxySpace/core.conf",
         ("B:enablePlateOreDict=false",),
+    ),
+    (
+        PACK_STELLAR_CORE_CFG,
+        "config/stellar_core.cfg",
+        (
+            "B:ParallelModelLoader=false",
+            "B:WipeModelCache=false",
+            "B:AsyncItemStackCapabilityInit=false",
+            "B:NBTTagImprovements=false",
+            "B:ResourceLocationCanonicalization=false",
+            "B:HudCaching=false",
+            "B:AlwaysDeferChunkUpdates=false",
+            "B:NoGLError=false",
+            "B:StitcherCache=false",
+            "B:ParallelTextureLoad=false",
+            "B:ParallelTextureMapLoad=false",
+        ),
+    ),
+    (
+        PACK_LOLIASM_CFG,
+        "config/loliasm.cfg",
+        (
+            "B:moreModelManagerCleanup=false",
+            "B:delayItemStackCapabilityInit=true",
+            "B:optimizeNBTTagCompoundBackingMap=true",
+            "B:nbtBackingMapStringCanonicalization=true",
+            "B:resourceLocationCanonicalization=false",
+            "B:replaceSearchTreeWithJEISearching=true",
+            "B:onDemandAnimatedTextures=false",
+        ),
+    ),
+    (
+        PACK_VINTAGEFIX_PROPS,
+        "config/vintagefix.properties",
+        (
+            "mixin.dynamic_resources=true",
+            "mixin.dynamic_resources.background_item_bake=true",
+            "mixin.model_optimizations.location_canon=true",
+            "mixin.model_optimizations.dedup_baked_quad=true",
+            "mixin.textures=true",
+        ),
     ),
 )
 
@@ -134,7 +186,7 @@ REPLACE_JARS = {
     "drtech-1.8.9.jar": Path(r"D:\GTQT-DrTech-1.12.2\build\libs\drtech-1.8.9.jar"),
     "Pollution-1.9.0.jar": Path(r"D:\GTQT-Pollution-1.12.2\build\libs\Pollution-1.9.0.jar"),
     "quantumhue-1.1.2.jar": DEV / "work/nov-pristine-audit/quantumhue-original/build/libs/quantumhue-1.1.2.jar",
-    "gtqtgalaxy-1.9.0.jar": DEV / "work/gtqt19/server/mods/gtqtgalaxy-1.9.0.jar",
+    "gtqtgalaxy-1.9.0.jar": Path(r"D:\GTQT-Galaxy-1.12.2\build\libs\gtqtgalaxy-1.9.0.jar"),
     "bogosorter-1.6.4.jar": DEV / "work/pack19-manifest/downloads/bogosorter-1.6.4.jar",
 }
 
@@ -146,11 +198,17 @@ ADD_JARS = {
 
 ADD_CLIENT_ONLY_JARS = {
     "jecharacters-1.12.0-3.7.4.jar": DEV / "work/step3-cleanroom-fullpack/downloads/jecharacters-1.12.0-3.7.4.jar",
+    "Nothirium-1.12.2-0.4.9-beta.jar": DEV / "work/step3-cleanroom-fullpack/downloads/Nothirium-1.12.2-0.4.9-beta.jar",
+    "RenderLib-1.12.2-1.4.5.jar": DEV / "work/step3-cleanroom-fullpack/downloads/RenderLib-1.12.2-1.4.5.jar",
+    "naughthirium-3.0.0.jar": DEV / "work/step3-cleanroom-fullpack/downloads/naughthirium-3.0.0.jar",
 }
 
 PINNED_DOWNLOAD_SHA256 = {
     "bogosorter-1.6.4.jar": "08286ce5971766c02e7ae522357b5ef4aa35b15bf9ee226053932c34582a8a53",
     "jecharacters-1.12.0-3.7.4.jar": "45953ad7ac999e43755c4c79b39d314a1c57bf7ce07be735cbfaa5491ac04cdf",
+    "Nothirium-1.12.2-0.4.9-beta.jar": "a86e5aa4fd09b6fd782da9d797ca9e4ab32de4453cf762e1aa3212dfb9e27d12",
+    "RenderLib-1.12.2-1.4.5.jar": "eeca6dc4ef5acf3069e4b8747e4dbfa253323cc44cd90c8ddb6d70587fe0d35f",
+    "naughthirium-3.0.0.jar": "519432c7710510b30e33f11555187295b19ecfe0a50c47d43d952c849dee7128",
 }
 
 RETIRED_MOD_JARS = {
@@ -170,6 +228,7 @@ REQUIRED_STAGED_MODS = (
     "gtqtcore-2.0.0.jar",
     "drtech-1.8.9.jar",
     "Pollution-1.9.0.jar",
+    "gtqtgalaxy-1.9.0.jar",
     "gtqtpackcompat-1.0.0.jar",
     "bogosorter-1.6.4.jar",
 )
@@ -180,7 +239,43 @@ REQUIRED_STAGED_MOD_PATTERNS = (
 
 REQUIRED_CLIENT_ONLY_MODS = (
     "jecharacters-1.12.0-3.7.4.jar",
+    "Nothirium-1.12.2-0.4.9-beta.jar",
+    "RenderLib-1.12.2-1.4.5.jar",
+    "naughthirium-3.0.0.jar",
 )
+
+FORBIDDEN_SERVER_MOD_PATTERNS = (
+    "nothirium*.jar",
+    "renderlib*.jar",
+    "naughthirium*.jar",
+)
+
+CLIENT_ONLY_RENDERER_SPECS = (
+    {
+        "filename": "Nothirium-1.12.2-0.4.9-beta.jar",
+        "modid": "nothirium",
+        "sha256": PINNED_DOWNLOAD_SHA256["Nothirium-1.12.2-0.4.9-beta.jar"],
+        "prefixes": ("nothirium",),
+        "markers": ("meldexun/nothirium/", "mixins.nothirium.json"),
+    },
+    {
+        "filename": "RenderLib-1.12.2-1.4.5.jar",
+        "modid": "renderlib",
+        "sha256": PINNED_DOWNLOAD_SHA256["RenderLib-1.12.2-1.4.5.jar"],
+        "prefixes": ("renderlib",),
+        "markers": ("meldexun/renderlib/", "mixins.renderlib.json"),
+    },
+    {
+        "filename": "naughthirium-3.0.0.jar",
+        "modid": "naughthirium",
+        "sha256": PINNED_DOWNLOAD_SHA256["naughthirium-3.0.0.jar"],
+        "prefixes": ("naughthirium",),
+        "markers": ("zone/rong/naughthirium/", "mixins.naughthirium.json"),
+    },
+)
+MCMOD_ID_RE = re.compile(r'"modid"\s*:\s*"([^"]+)"', re.IGNORECASE)
+FORBIDDEN_RENDERER_MODIDS = {spec["modid"] for spec in CLIENT_ONLY_RENDERER_SPECS}
+FORBIDDEN_RENDERER_SHA256 = {spec["sha256"]: spec["filename"] for spec in CLIENT_ONLY_RENDERER_SPECS}
 
 OMIT_REL_PATHS = {
     "config/enderio",
@@ -194,6 +289,10 @@ OMIT_REL_PATHS = {
     "config/InGameInfoXML.cfg",
     "config/quantumhue/igi.json",
     "config/storagedrawers.cfg",
+    "resources/jei/lang/zh_cn.lang",
+    "resources/ftbquests",
+    "resources/ftbmoney",
+    "resources/treasure2",
 }
 
 # groovy/ is staged directly from PACK_GROOVY; scripts/ is retired and never staged.
@@ -289,6 +388,84 @@ def validate_base_pack(base_root: Path = BASE) -> dict[str, dict[str, str]]:
     return base_lock
 
 
+def inspect_jar_for_client_only_renderers(jar_path: Path, actual_sha: str | None = None) -> list[str]:
+    """Return match reasons if a JAR belongs to the client-only Nothirium/RenderLib/Naughthirium stack."""
+    reasons: list[str] = []
+    low_name = jar_path.name.casefold()
+    for pattern in FORBIDDEN_SERVER_MOD_PATTERNS:
+        if fnmatchcase(low_name, pattern):
+            reasons.append(f"filename matches {pattern!r}")
+    digest = actual_sha if actual_sha is not None else sha256(jar_path)
+    if digest in FORBIDDEN_RENDERER_SHA256:
+        reasons.append(f"sha256 matches {FORBIDDEN_RENDERER_SHA256[digest]}")
+
+    try:
+        with zipfile.ZipFile(jar_path) as archive:
+            names = archive.namelist()
+            if "mcmod.info" in names:
+                mcmod_text = archive.read("mcmod.info").decode("utf-8", errors="replace")
+                found_ids = sorted({m.group(1).casefold() for m in MCMOD_ID_RE.finditer(mcmod_text)} & FORBIDDEN_RENDERER_MODIDS)
+                if found_ids:
+                    reasons.append(f"mcmod.info modid={found_ids}")
+            if "META-INF/MANIFEST.MF" in names:
+                manifest_text = archive.read("META-INF/MANIFEST.MF").decode("utf-8", errors="replace").casefold()
+                for modid in sorted(FORBIDDEN_RENDERER_MODIDS):
+                    if modid in manifest_text:
+                        reasons.append(f"MANIFEST.MF references {modid!r}")
+            for spec in CLIENT_ONLY_RENDERER_SPECS:
+                for marker in spec["markers"]:
+                    if any(n == marker or n.startswith(marker) for n in names):
+                        reasons.append(f"embedded marker {marker!r} ({spec['modid']})")
+                        break
+    except zipfile.BadZipFile:
+        reasons.append("unreadable zip archive")
+    return reasons
+
+
+def audit_nothirium_stack_isolation(server_mods_dir: Path, client_mods_dir: Path) -> dict:
+    """Independently verify client presence/hashes and server absence (by filename, hash, and JAR metadata)."""
+    server_leaks: list[dict] = []
+    client_issues: list[str] = []
+    client_verified: dict[str, str] = {}
+
+    if not server_mods_dir.is_dir():
+        raise FileNotFoundError(f"Missing server mods directory: {server_mods_dir}")
+    if not client_mods_dir.is_dir():
+        raise FileNotFoundError(f"Missing client mods directory: {client_mods_dir}")
+
+    for jar_path in sorted(server_mods_dir.glob("*.jar")):
+        if not jar_path.is_file():
+            continue
+        reasons = inspect_jar_for_client_only_renderers(jar_path)
+        if reasons:
+            server_leaks.append({"filename": jar_path.name, "reasons": reasons})
+
+    for spec in CLIENT_ONLY_RENDERER_SPECS:
+        fname = spec["filename"]
+        jar_path = client_mods_dir / fname
+        if not jar_path.is_file():
+            client_issues.append(f"missing client-only JAR: {fname}")
+            continue
+        actual_sha = sha256(jar_path)
+        if actual_sha != spec["sha256"]:
+            client_issues.append(
+                f"SHA-256 mismatch for {fname}: expected {spec['sha256']}, got {actual_sha}"
+            )
+            continue
+        reasons = inspect_jar_for_client_only_renderers(jar_path, actual_sha=actual_sha)
+        if not any(spec["modid"] in r for r in reasons):
+            client_issues.append(f"{fname} missing expected embedded modid/markers for {spec['modid']}")
+            continue
+        client_verified[fname] = actual_sha
+
+    return {
+        "clientVerified": client_verified,
+        "clientIssues": client_issues,
+        "serverLeaks": server_leaks,
+        "passed": len(client_issues) == 0 and len(server_leaks) == 0,
+    }
+
+
 def verify_required_staged_mods(lock: dict[str, dict[str, str]]) -> None:
     for side in ("server", "client"):
         side_mods = lock[side]
@@ -306,6 +483,16 @@ def verify_required_staged_mods(lock: dict[str, dict[str, str]]) -> None:
             raise RuntimeError(f"Required client-only mod leaked into server: {name}")
         if name not in lock["client"]:
             raise RuntimeError(f"Required client-only mod missing from client: {name}")
+    for pattern in FORBIDDEN_SERVER_MOD_PATTERNS:
+        leaked = sorted(name for name in lock["server"] if fnmatchcase(name.casefold(), pattern))
+        if leaked:
+            raise RuntimeError(f"Forbidden client-only renderer mod matching {pattern!r} leaked into server: {leaked}")
+    for srv_name, srv_sha in lock["server"].items():
+        if srv_sha in FORBIDDEN_RENDERER_SHA256:
+            raise RuntimeError(
+                f"Forbidden client-only renderer SHA-256 leaked into server as {srv_name} "
+                f"(matches {FORBIDDEN_RENDERER_SHA256[srv_sha]})"
+            )
 
 
 def swap_staged_root(candidate_root: Path, out_root: Path, backup_root: Path) -> None:
@@ -380,8 +567,9 @@ def stage_side(side: str, out_root: Path = OUT) -> dict:
     zs_files = list(dst.rglob("*.zs"))
     if zs_files:
         raise RuntimeError(f"Unexpected .zs files staged in {dst}: {[str(p) for p in zs_files]}")
-    if (dst / "config/storagedrawers.cfg").exists():
-        raise RuntimeError(f"Omitted config was staged: {dst / 'config/storagedrawers.cfg'}")
+    for rel_omitted in sorted(OMIT_REL_PATHS):
+        if (dst / rel_omitted).exists():
+            raise RuntimeError(f"Omitted path was staged: {dst / rel_omitted}")
     for _, rel_dst, required_lines in PACK_CONFIG_SPECS:
         verify_config_lines(dst / rel_dst, required_lines)
 
@@ -432,6 +620,27 @@ def main() -> None:
         if leaked:
             raise RuntimeError(f"Retired mod JARs leaked into {side}: {leaked}")
     verify_required_staged_mods(lock)
+    nothi_audit = audit_nothirium_stack_isolation(candidate_root / "server/mods", candidate_root / "client/mods")
+    if not nothi_audit["passed"]:
+        raise RuntimeError(
+            "Nothirium/RenderLib/Naughthirium isolation audit failed: "
+            + json.dumps(nothi_audit, ensure_ascii=False)
+        )
+    lang_report = audit_pack_lang.audit_client_dir(candidate_root / "client")
+    lang_report["gtqtOwnedIssues"] = audit_pack_lang.find_gtqt_issues(lang_report)
+    if lang_report["guardedOverrideIssues"]:
+        raise RuntimeError(
+            "Merged pack localization audit failed on guarded override keys: "
+            + json.dumps(lang_report["guardedOverrideIssues"], ensure_ascii=False)
+        )
+    if lang_report["gtqtOwnedIssues"]:
+        raise RuntimeError(
+            "Merged pack localization audit failed on GTQT-owned mod keys: "
+            + json.dumps(lang_report["gtqtOwnedIssues"][:20], ensure_ascii=False)
+        )
+    (candidate_root / "lang-audit.json").write_text(
+        json.dumps(lang_report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
+    )
     (candidate_root / "runtime-lock.json").write_text(json.dumps(lock, indent=2) + "\n", encoding="utf-8")
 
     swap_staged_root(candidate_root, OUT, backup_root)
@@ -443,6 +652,13 @@ def main() -> None:
     print(f"  client mods:  {len(lock['client'])}")
     print(f"  groovy files: {groovy_files} (from {PACK_GROOVY})")
     print(f"  .zs files:    {zs_files}")
+    print(
+        f"  lang audit:   en={lang_report['enKeyCount']} zh={lang_report['zhKeyCount']} "
+        f"guardedIssues={len(lang_report['guardedOverrideIssues'])} "
+        f"gtqtOwnedIssues={len(lang_report['gtqtOwnedIssues'])} "
+        f"placeholderMismatches={lang_report['placeholderMismatchCount']} "
+        f"dupKeyPrefixes={lang_report['dupKeyPrefixCount']}"
+    )
     for name in (*REPLACE_JARS, *ADD_JARS):
         print(f"  {name:40s} {lock['server'][name][:16]}...")
     for name in ADD_CLIENT_ONLY_JARS:
