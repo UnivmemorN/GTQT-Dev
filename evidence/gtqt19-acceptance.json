@@ -9,8 +9,8 @@
     "client": 26
   },
   "runtimeSetSha256": {
-    "server": "93c87c3e78f012c070cd727ba239bbfa2145c9b10687bfd58e9973a3a8495de8",
-    "client": "2179ee11fd57899991ba789f69b02ef3ff6f0e63d46782577c1672789ecb34de"
+    "server": "c524d89bec6f6237e0986a28eee000a0e7b8b4277a493419ef6bc89da3690307",
+    "client": "d9a3dbcc7d4a4ad9b2466759c5ecd6bd7ea8903a6b458278636a9cc4bbd73113"
   },
   "digestAlgorithm": "SHA-256 over all production entries on each side, sorted by filename in Unicode code point order; concatenate UTF-8(filename), one NUL byte, ASCII(lowercase SHA-256 hex), one LF per entry.",
   "passed": true,
@@ -79,30 +79,30 @@
   },
   "rawReceipts": {
     "serverCreateLog": {
-      "path": "work/step3-cleanroom-fullpack/verification/gtceu-e216d439f-forge-20261217-014037-866812/create.log",
-      "sha256": "d44f49669e6ec5c2f85239bccd69a59164bb02ae48a334fa5ee9a5844192984a"
+      "path": "work/step3-cleanroom-fullpack/verification/phase2-final-forge-20261217-092437-107343/create.log",
+      "sha256": "87ebcac7f5e146f52e8bd403a355db17ad5683856517870522ea5aa368857a22"
     },
     "serverReloadLog": {
-      "path": "work/step3-cleanroom-fullpack/verification/gtceu-e216d439f-forge-20261217-014037-866812/reload.log",
-      "sha256": "9b533688655856406a560e90dbdc1b1030be8930e908b1e6e9fb0a2eb98fae82"
+      "path": "work/step3-cleanroom-fullpack/verification/phase2-final-forge-20261217-092437-107343/reload.log",
+      "sha256": "62ecd493be2ddb7a324d2117886522ffaf06314571a89042e90de1d8af64ed2a"
     },
     "clientCreate": {
-      "path": "work/step3-cleanroom-fullpack/verification/gtceu-e216d439f-forge-20261217-014037-866812/client-create/client-result.json",
-      "sha256": "98b6b9688028e68a273ca07ae58c04db23feb1604e9242a66a41f1d2a7878f34"
+      "path": "work/step3-cleanroom-fullpack/verification/phase2-final-forge-20261217-092437-107343/client-create/client-result.json",
+      "sha256": "1f5d85af3dfb512d76d6f1e8406f43d43f23a895beace49f356f15138f7796cb"
     },
     "clientReload": {
-      "path": "work/step3-cleanroom-fullpack/verification/gtceu-e216d439f-forge-20261217-014037-866812/client-reload/client-result.json",
-      "sha256": "0b93c45af72e92ba83961318f61b5829159b8f42f18552196315a4f769d93944"
+      "path": "work/step3-cleanroom-fullpack/verification/phase2-final-forge-20261217-092437-107343/client-reload/client-result.json",
+      "sha256": "0b6bb69600739ae5681d764eeb859d1699cee687380c6d30afe13865ff844757"
     },
     "fullResult": {
-      "path": "work/step3-cleanroom-fullpack/verification/gtceu-e216d439f-forge-20261217-014037-866812/result.json",
-      "sha256": "42a89be7665106f105ecb24002c6f1d27a99ff2fd2041ff45d053a5ce24852cd"
+      "path": "work/step3-cleanroom-fullpack/verification/phase2-final-forge-20261217-092437-107343/result.json",
+      "sha256": "1d7ad2a0a0acddaef769e1a54c4fd400809a12e26fef268686f7dc41cc606954"
     },
     "sourceBuilds": {
       "path": "work/step3-cleanroom-fullpack/upstream-builds.json",
-      "sha256": "ddd3f952a2ac4bc3d9bb4351ccf1f748417d5247f2cf83435794235a6655a34f"
+      "sha256": "11076e7d7334bf3da9602047a31d9a83734cc3a687879ef497faf8e4010f2774"
     }
   },
-  "verificationSha256": "42a89be7665106f105ecb24002c6f1d27a99ff2fd2041ff45d053a5ce24852cd",
-  "upstreamBuildReceiptSha256": "ddd3f952a2ac4bc3d9bb4351ccf1f748417d5247f2cf83435794235a6655a34f"
+  "verificationSha256": "1d7ad2a0a0acddaef769e1a54c4fd400809a12e26fef268686f7dc41cc606954",
+  "upstreamBuildReceiptSha256": "11076e7d7334bf3da9602047a31d9a83734cc3a687879ef497faf8e4010f2774"
 }

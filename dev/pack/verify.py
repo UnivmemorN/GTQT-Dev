@@ -136,10 +136,15 @@ def run_phase(java, forge, rig, results, phase, marker, client, steam, boot_only
         saves.mkdir()
         shutil.copyfile(level, saves / "level.dat")
         shutil.copyfile(world / "data/visualores.dat", saves / "visualores.dat")
-        for filename in ("crafttweaker.log", "logs/groovy_server.log"):
+        for filename, required in (("crafttweaker.log", False), ("logs/groovy_server.log", True)):
+            source_log = rig / filename
+            if not source_log.is_file():
+                if required:
+                    raise FileNotFoundError(f"Missing required server script log: {source_log}")
+                continue
             log = saves / filename
             log.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copyfile(rig / filename, log)
+            shutil.copyfile(source_log, log)
         player = world / "playerdata" / (str(OFFLINE_ID) + ".dat")
         if not player.is_file():
             raise RuntimeError("Player data missing after real client login")

@@ -30,7 +30,7 @@
     },
     "pollution": {
       "repo": "GTQT/Pollution",
-      "rev": "76b9d327d18f9f1e2a342dca734e9d2346c3370d",
+      "rev": "ba68dc1bf14e855441bac03fe632c92f42ad015c",
       "modIds": [
         "pollution"
       ],
@@ -227,7 +227,7 @@
           "ExtraBotany-r1.1-60-beta-hotfix.jar": "68b07d9a0b23210511d603c20353c61ba2e77ea0e076d12eda3ef5a8ec6ac516",
           "FTBLib-5.4.7.2.jar": "623fc574f0227fec6cc9e26c3879a605f9b4499c0078ff085291901a5495a6ac",
           "Guide-API-1.12-2.1.8-63.jar": "e201712ef8fadc6c4b6380939751e92fe32cad2ba2dcb717e1acb3b07e0c2125",
-          "Pollution-1.9.0.jar": "a4dfc9c0ad6656837162ddad1357bb84b0edaf41e48a47df9d4e38c1fda75ab7",
+          "Pollution-1.9.0.jar": "ad2e2697e781048ebb9d5f892fe6ea1a44b779ce31789143fea3cf9ca5f9457e",
           "Thaumcraft-1.12.2-6.1.BETA26.jar": "9425f8643581b27ff8845b087c8bc6fc10425a32942f1a3f0e265ce6b38f7b5f",
           "asmodeuscore-303101-7180991.jar": "e499bfbd7669bdaf3ad7483293af0647f1b260265b1ae51468f780b3861441b8",
           "astralsorcery-1.12.2-1.10.27.jar": "771107764cad17a30b37f683fd6889384a916981b1c8ed63826ec0a335efae86",
@@ -249,7 +249,7 @@
           "!mixin-booter-419286-7049694.jar": "8bb53080aede2d2b1e1c5f713bbf49a38f20add8caa3d52fabcdf8a536b55a18",
           "CodeChickenLib-1.12.2-3.2.3.358-universal.jar": "5f8499f7ee2590e45110bbf296b2bf101aec15897e28d5e9759cf8f2387d8a74",
           "FTBLib-5.4.7.2.jar": "623fc574f0227fec6cc9e26c3879a605f9b4499c0078ff085291901a5495a6ac",
-          "Pollution-1.9.0.jar": "a4dfc9c0ad6656837162ddad1357bb84b0edaf41e48a47df9d4e38c1fda75ab7",
+          "Pollution-1.9.0.jar": "ad2e2697e781048ebb9d5f892fe6ea1a44b779ce31789143fea3cf9ca5f9457e",
           "asmodeuscore-303101-7180991.jar": "e499bfbd7669bdaf3ad7483293af0647f1b260265b1ae51468f780b3861441b8",
           "astral-sorcery-241721-3044416.jar": "771107764cad17a30b37f683fd6889384a916981b1c8ed63826ec0a335efae86",
           "baubles-227083-2518667.jar": "b32010b2f2778aa1188585e7ead91ad46d4cb2c715f9c778a61848ba7fe51f8d",

@@ -25,8 +25,12 @@ def read(path):
 
 
 def script_diagnostics(archive, server_log):
-    files = {"craftTweaker": archive / "crafttweaker.log", "groovy": archive / "logs/groovy_server.log"}
-    ct = files["craftTweaker"].read_text(encoding="utf-8", errors="replace").splitlines()
+    files = {}
+    ct_path = archive / "crafttweaker.log"
+    if ct_path.is_file():
+        files["craftTweaker"] = ct_path
+    files["groovy"] = archive / "logs/groovy_server.log"
+    ct = ct_path.read_text(encoding="utf-8", errors="replace").splitlines() if ct_path.is_file() else []
     errors = [line for line in ct if "[ERROR]" in line]
     by_file = Counter()
     failed = set()
@@ -45,7 +49,7 @@ def script_diagnostics(archive, server_log):
             "craftTweakerExecutionFailures": sorted(failed), "groovyRecipeConflicts": sum(conflicts.values()),
             "groovyRecipeConflictsByMap": dict(sorted(conflicts.items())),
             "gregTechRejectedRecipesByMap": dict(sorted(rejected.items())),
-            "groovyErrorLines": sum("[SERVER/ERROR]" in line for line in groovy.splitlines()),
+            "groovyErrorLines": sum("[SERVER/ERROR]" in line or "[SERVER/FATAL]" in line for line in groovy.splitlines()),
             "logSha256": {name: digest(path) for name, path in files.items()}}
 
 
