@@ -19,6 +19,7 @@ BASE = DEV / "work/full-pack-upstream-refresh/pack-supergiant"
 PACK_GROOVY = Path(r"D:\GTQT-Pack\overrides\groovy")
 PACK_CONFIG_ROOT = Path(r"D:\GTQT-Pack\overrides\config")
 PACK_POLLUTION_CFG = PACK_CONFIG_ROOT / "pollution.cfg"
+PACK_RENDERLIB_CFG = PACK_CONFIG_ROOT / "renderlib.cfg"
 PACK_JEIINTEGRATION_CFG = PACK_CONFIG_ROOT / "jeiintegration.cfg"
 PACK_MOREFURNACES_CFG = PACK_CONFIG_ROOT / "morefurnaces.cfg"
 PACK_GALAXYSPACE_CORE_CONF = PACK_CONFIG_ROOT / "GalaxySpace/core.conf"
@@ -27,6 +28,7 @@ PACK_LOLIASM_CFG = PACK_CONFIG_ROOT / "loliasm.cfg"
 PACK_VINTAGEFIX_PROPS = PACK_CONFIG_ROOT / "vintagefix.properties"
 GREGTECH_BUILD_JAR = DEV / "work/circuit-name-gt/GregTech/build/libs/gregtech-meowmel-1.12.2-2.0.0.jar"
 GREGTECH_GTQT19_MIRROR_JAR = DEV / "work/gtqt19/server/mods/gregtech-meowmel-1.12.2-2.0.0.jar"
+SATISMC_BUILD_JAR = DEV / "work/satisfactory-mc/build/libs/satismc-1.0.0.jar"
 OUT = DEV / "work/step3-cleanroom-fullpack/pack"
 
 PACK_CONFIG_SPECS = (
@@ -34,6 +36,16 @@ PACK_CONFIG_SPECS = (
         PACK_POLLUTION_CFG,
         "config/pollution.cfg",
         ("B:enablePackMagicCompat=true",),
+    ),
+    (
+        PACK_RENDERLIB_CFG,
+        "config/renderlib.cfg",
+        (
+            "B:crashOnError=false",
+            "B:enabled=false",
+            "S:logStackTrace=DISABLED",
+            "B:setContextDebugBit=false",
+        ),
     ),
     (
         PACK_JEIINTEGRATION_CFG,
@@ -101,6 +113,45 @@ PACK_CONFIG_SPECS = (
     ),
 )
 
+PACK_CONFIG_SECTION_SPECS = (
+    (
+        PACK_RENDERLIB_CFG,
+        "config/renderlib.cfg",
+        {
+            "general.opengldebugoutput": (
+                "B:crashOnError=false",
+                "B:enabled=false",
+                "S:logStackTrace=DISABLED",
+                "B:setContextDebugBit=false",
+            ),
+        },
+    ),
+    (
+        PACK_POLLUTION_CFG,
+        "config/pollution.cfg",
+        {
+            "general.packcompatswitch": (
+                "B:enablePackMagicCompat=true",
+            ),
+            "general.pollutionsystemswitch": (
+                "D:exposureSafeFlux=8.0",
+                "D:exposureFullFlux=96.0",
+                "D:exposureRiseFactor=0.1",
+                "D:exposureDecay=2.0",
+                "D:singleBlockFluxScrubberMultiplier=1.0",
+                "D:fluxScrubberMultiplier=0.002",
+                "D:maxFluxPerFlush=0.0",
+                "D:riftThreshold=64.0",
+                "I:riftSustainTicks=1200",
+            ),
+            "general.warpeventswitch": (
+                "D:fluxThreshold=32.0",
+                "D:fluxWarpRate=0.005",
+            ),
+        },
+    ),
+)
+
 RETIRED_CT_JARS = {
     "CraftTweaker2-1.12-4.1.20.709.jar",
     "modtweaker-4.0.20.11.jar",
@@ -141,6 +192,7 @@ REMOVE_BOTH = {
     "Pollution-1.9.0.jar",
     "quantumhue-1.1.0.jar",
     "gtqtgalaxy-1.9.0.jar",
+    "satismc-1.0.0.jar",
     # Retired HeCharacters + old JeCharacters 3.7.2 (replaced on client by JeCharacters 3.7.4 native HEI search plugin)
     "hecharacters-1.12.2-1.4.1.jar",
     "jecharacters-1.12.0-3.7.2.jar",
@@ -187,6 +239,7 @@ REPLACE_JARS = {
     "Pollution-1.9.0.jar": Path(r"D:\GTQT-Pollution-1.12.2\build\libs\Pollution-1.9.0.jar"),
     "quantumhue-1.1.2.jar": DEV / "work/nov-pristine-audit/quantumhue-original/build/libs/quantumhue-1.1.2.jar",
     "gtqtgalaxy-1.9.0.jar": Path(r"D:\GTQT-Galaxy-1.12.2\build\libs\gtqtgalaxy-1.9.0.jar"),
+    "satismc-1.0.0.jar": SATISMC_BUILD_JAR,
     "bogosorter-1.6.4.jar": DEV / "work/pack19-manifest/downloads/bogosorter-1.6.4.jar",
 }
 
@@ -230,11 +283,13 @@ REQUIRED_STAGED_MODS = (
     "Pollution-1.9.0.jar",
     "gtqtgalaxy-1.9.0.jar",
     "gtqtpackcompat-1.0.0.jar",
+    "satismc-1.0.0.jar",
     "bogosorter-1.6.4.jar",
 )
 
 REQUIRED_STAGED_MOD_PATTERNS = (
     "AppliedEnergistics2-Supergiant-*.jar",
+    "satismc-*.jar",
 )
 
 REQUIRED_CLIENT_ONLY_MODS = (
@@ -327,12 +382,99 @@ def verify_config_lines(path: Path, required_lines: tuple[str, ...]) -> None:
         raise RuntimeError(f"Config invariant failed for {path}: missing {missing}")
 
 
+def parse_forge_config_sections(path: Path) -> dict[str, dict[str, list[str]]]:
+    if not path.is_file():
+        raise FileNotFoundError(f"Missing required Forge config: {path}")
+    stack: list[str] = []
+    in_list = False
+    sections: dict[str, dict[str, list[str]]] = {}
+    for line_no, raw_line in enumerate(path.read_text(encoding="utf-8").splitlines(), start=1):
+        stripped = raw_line.strip()
+        if not stripped or stripped.startswith("#"):
+            continue
+        if in_list:
+            if stripped == ">":
+                in_list = False
+            continue
+        if stripped.endswith("<"):
+            in_list = True
+            continue
+        if stripped.endswith("{"):
+            name = stripped[:-1].strip().strip('"')
+            stack.append(name)
+            sections.setdefault(".".join(stack), {})
+            continue
+        if stripped == "}":
+            if not stack:
+                raise RuntimeError(f"Unbalanced '}}' at {path}:{line_no}")
+            stack.pop()
+            continue
+        if "=" in stripped and stack:
+            key, value = stripped.split("=", 1)
+            sections.setdefault(".".join(stack), {}).setdefault(key.strip(), []).append(value.strip())
+    if stack or in_list:
+        raise RuntimeError(f"Unterminated Forge config block in {path}: stack={stack}, in_list={in_list}")
+    return sections
+
+
+def verify_forge_config_sections(path: Path, required_sections: dict[str, tuple[str, ...]]) -> None:
+    sections = parse_forge_config_sections(path)
+    errors: list[str] = []
+    for section_name, expected_entries in required_sections.items():
+        actual = sections.get(section_name)
+        if actual is None:
+            errors.append(f"missing section [{section_name}]")
+            continue
+        for entry in expected_entries:
+            key, expected_val = entry.split("=", 1)
+            values = actual.get(key.strip())
+            if values != [expected_val.strip()]:
+                errors.append(f"[{section_name}] {key.strip()}: expected {expected_val.strip()!r}, got {values!r}")
+    if errors:
+        raise RuntimeError(f"Forge config section invariant failed for {path}: " + "; ".join(errors))
+
+
+def audit_satismc_jar(jar_path: Path) -> None:
+    if not jar_path.is_file():
+        raise FileNotFoundError(f"Missing SatisMC JAR: {jar_path}")
+    forbidden_ref = b"gregtech/client/renderer/godforge/util/"
+    required_refs = (
+        b"gregtech/client/renderer/handler/FaceVisibility",
+        b"gregtech/client/renderer/handler/FaceCulledRenderBlocks",
+    )
+    preview_class = "meowmel/satismc/client/render/BlueprintPreviewRenderer.class"
+    stale_classes: list[str] = []
+    preview_bytes: bytes | None = None
+    with zipfile.ZipFile(jar_path) as archive:
+        for name in archive.namelist():
+            if not name.endswith(".class"):
+                continue
+            data = archive.read(name)
+            if forbidden_ref in data:
+                stale_classes.append(name)
+            if name == preview_class:
+                preview_bytes = data
+    if stale_classes:
+        raise RuntimeError(
+            f"Stale GT 1.9 godforge.util reference(s) found in {jar_path}: {stale_classes}"
+        )
+    if preview_bytes is None:
+        raise RuntimeError(f"Missing {preview_class} in {jar_path}")
+    missing_refs = [ref.decode("ascii") for ref in required_refs if ref not in preview_bytes]
+    if missing_refs:
+        raise RuntimeError(
+            f"{preview_class} in {jar_path} missing expected GT 2.0.0 handler refs: {missing_refs}"
+        )
+
+
 def sync_pack_configs(dst: Path) -> None:
     for src_path, rel_dst, required_lines in PACK_CONFIG_SPECS:
         verify_config_lines(src_path, required_lines)
         cfg_dst = dst / rel_dst
         cfg_dst.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(src_path, cfg_dst)
+    for src_path, _, required_sections in PACK_CONFIG_SECTION_SPECS:
+        verify_forge_config_sections(src_path, required_sections)
 
 
 def verify_gregtech_sync() -> None:
@@ -572,6 +714,8 @@ def stage_side(side: str, out_root: Path = OUT) -> dict:
             raise RuntimeError(f"Omitted path was staged: {dst / rel_omitted}")
     for _, rel_dst, required_lines in PACK_CONFIG_SPECS:
         verify_config_lines(dst / rel_dst, required_lines)
+    for _, rel_dst, required_sections in PACK_CONFIG_SECTION_SPECS:
+        verify_forge_config_sections(dst / rel_dst, required_sections)
 
     mods_map = {p.name: sha256(p) for p in sorted((dst / "mods").glob("*.jar"))}
     leaked_ct = sorted(RETIRED_CT_JARS & mods_map.keys())
@@ -620,6 +764,8 @@ def main() -> None:
         if leaked:
             raise RuntimeError(f"Retired mod JARs leaked into {side}: {leaked}")
     verify_required_staged_mods(lock)
+    for side in ("server", "client"):
+        audit_satismc_jar(candidate_root / side / "mods" / "satismc-1.0.0.jar")
     nothi_audit = audit_nothirium_stack_isolation(candidate_root / "server/mods", candidate_root / "client/mods")
     if not nothi_audit["passed"]:
         raise RuntimeError(
