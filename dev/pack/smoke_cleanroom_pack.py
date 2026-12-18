@@ -42,7 +42,9 @@ FML_REGISTRY_ENTRY_RE = re.compile(r"Registry:\s+\d+\s+([a-z0-9_.-]+:[a-z0-9_./-
 INVALID_RECIPE_MAP_RE = re.compile(r"Invalid recipe for recipe map\b")
 DUPLICATE_RECIPE_KEY_RE = re.compile(r"Tried to register recipe, .*, with duplicate key")
 HARD_MIXIN_CLASS_TARGETS = (
-    r"MixinModelManager|ChunkRenderPassMixin|AdvancedIngredientGridMixin|LocaleMixin"
+    r"MixinModelManager|ChunkRenderPassMixin|AdvancedIngredientGridMixin|LocaleMixin|"
+    r"IngredientGridWithNavigationMixin|IngredientGridPagedMixin|"
+    r"IngredientListBatchRendererMixin|IngredientGridAccessor"
 )
 HARD_MIXIN_MOD_TARGETS = r"Nothirium|RenderLib|Naughthirium"
 MIXIN_FAILURE_KEYWORDS = (
@@ -62,6 +64,9 @@ GT_NOTHIRIUM_MIXIN_RE = re.compile(
 )
 PACK_LANG_OVERLAY_RE = re.compile(
     r"\[PackLangOverlay\]\s+Reapplied\s+([1-9]\d*)\s+lang entries from domain 'gtqtpackcompat'"
+)
+POLLUTION_MISSING_LOOT_TABLE_RE = re.compile(
+    r"Couldn't find resource table pollution:entities/"
 )
 
 EXPECTED_FIXTURE_FILES = (
@@ -291,12 +296,18 @@ def audit_runtime_log_errors(log_sources: list[tuple[str, Path]]) -> dict:
 
 
 def audit_client_runtime_markers(client_logs_dir: Path) -> dict:
-    """Verify positive client runtime markers for Nothirium/RenderLib/Naughthirium, GT compat, and PackLangOverlay."""
+    """Verify positive client runtime markers and 0 Pollution entity loot-table warnings."""
     combined_parts = []
+    latest_log = client_logs_dir / "latest.log"
+    latest_log_present = latest_log.is_file()
+    latest_text = ""
     for fname in ("latest.log", "debug.log", "cleanmix.log"):
         path = client_logs_dir / fname
         if path.is_file():
-            combined_parts.append(path.read_text(encoding="utf-8", errors="replace"))
+            text = path.read_text(encoding="utf-8", errors="replace")
+            combined_parts.append(text)
+            if fname == "latest.log":
+                latest_text = text
     combined = "\n".join(combined_parts)
 
     loaded_mods = {}
@@ -320,12 +331,19 @@ def audit_client_runtime_markers(client_logs_dir: Path) -> dict:
 
     gt_nothi_match = GT_NOTHIRIUM_MIXIN_RE.search(combined)
     overlay_matches = [int(m.group(1)) for m in PACK_LANG_OVERLAY_RE.finditer(combined)]
+    pollution_loot_warnings = [
+        line.strip()
+        for line in latest_text.splitlines()
+        if line.strip() and POLLUTION_MISSING_LOOT_TABLE_RE.search(line)
+    ]
 
     return {
         "clientLoadedNothiriumMods": loaded_mods,
         "missingClientNothiriumMods": missing_mods,
         "gtNothiriumMixinMarker": gt_nothi_match.group(0) if gt_nothi_match else None,
         "packLangOverlayAppliedCounts": overlay_matches,
+        "clientLatestLogPresent": latest_log_present,
+        "pollutionMissingLootTableWarnings": pollution_loot_warnings,
     }
 
 
@@ -465,6 +483,16 @@ def evaluate_failures(record: dict, mode: str = None) -> list:
     overlay_counts = record.get("packLangOverlayAppliedCounts")
     if not overlay_counts or max(overlay_counts) <= 0:
         failures.append(f"missing positive PackLangOverlay client reload marker: {overlay_counts}")
+
+    if not record.get("clientLatestLogPresent"):
+        failures.append("missing client/game/logs/latest.log")
+    pollution_loot_warnings = record.get("pollutionMissingLootTableWarnings")
+    if pollution_loot_warnings is None:
+        failures.append("missing pollutionMissingLootTableWarnings audit")
+    elif len(pollution_loot_warnings) != 0:
+        failures.append(
+            f"pollutionMissingLootTableWarnings ({len(pollution_loot_warnings)}): {pollution_loot_warnings[0]}"
+        )
 
     return failures
 
@@ -694,6 +722,7 @@ def main(argv=None) -> None:
         f"invalidRecipeMaps={len(record.get('invalidRecipeMapErrors') or ())} "
         f"dupRecipeKeys={len(record.get('duplicateRecipeKeyErrors') or ())} "
         f"mixinErrors={len(record.get('mixinInjectionErrors') or ())} "
+        f"pollutionLootWarnings={len(record.get('pollutionMissingLootTableWarnings') or ())} "
         f"passed={record['passed']}",
         flush=True,
     )

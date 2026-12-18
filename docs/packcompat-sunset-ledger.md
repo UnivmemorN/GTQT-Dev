@@ -49,3 +49,4 @@ These modules implement intentional GTQT modpack progression, recipe unification
 - `compat/xtones/XtonesCompat.java` (`enableXtones`)
 - `client/PackJeiPlugin.java` (`enableJeiVisibility`)
 - `client/PackTooltipHandler.java` & `client/Ae2FacadeClientHelper.java` (`enableTooltips`)
+- `client/CollapsedParagraphLayout.java`, `client/HeiParagraphSupport.java`, `mixins/hei/IngredientGridWithNavigationMixin.java`, `mixins/hei/IngredientGridPagedMixin.java`, `mixins/hei/IngredientListBatchRendererMixin.java` & `mixins/hei/IngredientGridAccessor.java` (`enableHeiExpandedParagraphLayout`): HEI 4.35.1 C1 expanded collapsible group hanging-indent paragraphs, rail/header collapse controls, and exact page pagination (main ingredient list only).
