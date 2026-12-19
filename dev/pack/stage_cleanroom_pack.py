@@ -26,12 +26,19 @@ PACK_GALAXYSPACE_CORE_CONF = PACK_CONFIG_ROOT / "GalaxySpace/core.conf"
 PACK_STELLAR_CORE_CFG = PACK_CONFIG_ROOT / "stellar_core.cfg"
 PACK_LOLIASM_CFG = PACK_CONFIG_ROOT / "loliasm.cfg"
 PACK_VINTAGEFIX_PROPS = PACK_CONFIG_ROOT / "vintagefix.properties"
+PACK_RTGC_CFG = PACK_CONFIG_ROOT / "RTGC/rtgc.cfg"
+WORLD_SETTINGS_REL = Path("defaultworldgenerator-port/worldsettings.data")
 GREGTECH_BUILD_JAR = DEV / "work/circuit-name-gt/GregTech/build/libs/gregtech-meowmel-1.12.2-2.0.0.jar"
 GREGTECH_GTQT19_MIRROR_JAR = DEV / "work/gtqt19/server/mods/gregtech-meowmel-1.12.2-2.0.0.jar"
 SATISMC_BUILD_JAR = DEV / "work/satisfactory-mc/build/libs/satismc-1.0.0.jar"
 OUT = DEV / "work/step3-cleanroom-fullpack/pack"
 
 PACK_CONFIG_SPECS = (
+    (
+        PACK_RTGC_CFG,
+        "config/RTGC/rtgc.cfg",
+        ("B:worldTypeNotification=false",),
+    ),
     (
         PACK_POLLUTION_CFG,
         "config/pollution.cfg",
@@ -114,6 +121,11 @@ PACK_CONFIG_SPECS = (
 )
 
 PACK_CONFIG_SECTION_SPECS = (
+    (
+        PACK_RTGC_CFG,
+        "config/RTGC/rtgc.cfg",
+        {"client": ("B:worldTypeNotification=false",)},
+    ),
     (
         PACK_RENDERLIB_CFG,
         "config/renderlib.cfg",
@@ -281,6 +293,7 @@ REQUIRED_STAGED_MODS = (
     "gtqtcore-2.0.0.jar",
     "drtech-1.8.9.jar",
     "Pollution-1.9.0.jar",
+    "quantumhue-1.1.2.jar",
     "gtqtgalaxy-1.9.0.jar",
     "gtqtpackcompat-1.0.0.jar",
     "satismc-1.0.0.jar",
@@ -468,6 +481,14 @@ def audit_satismc_jar(jar_path: Path) -> None:
 
 
 def sync_pack_configs(dst: Path) -> None:
+    world_settings = PACK_CONFIG_ROOT / WORLD_SETTINGS_REL
+    if not world_settings.is_file():
+        raise FileNotFoundError(f"Missing world presets: {world_settings}")
+    if world_settings.stat().st_size == 0:
+        raise ValueError(f"Empty world presets: {world_settings}")
+    presets_dst = dst / "config" / WORLD_SETTINGS_REL
+    presets_dst.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(world_settings, presets_dst)
     for src_path, rel_dst, required_lines in PACK_CONFIG_SPECS:
         verify_config_lines(src_path, required_lines)
         cfg_dst = dst / rel_dst
@@ -675,6 +696,16 @@ def stage_side(side: str, out_root: Path = OUT) -> dict:
     shutil.copytree(PACK_GROOVY, dst / "groovy")
 
     sync_pack_configs(dst)
+
+    if side == "server":
+        (dst / "server.properties").write_text(
+            "level-type=ffd_cac\n"
+            'generator-settings={"ffdGenerator":"modern_v1"}\n'
+            "allow-flight=true\n"
+            "max-tick-time=180000\n",
+            encoding="ascii",
+            newline="\n",
+        )
 
     if (src / "eula.txt").is_file():
         shutil.copyfile(src / "eula.txt", dst / "eula.txt")
