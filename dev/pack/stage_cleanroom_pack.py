@@ -1,5 +1,6 @@
 """Stage the trimmed Step 3 Cleanroom 0.6.13-alpha + AE2 Supergiant + 12-16 2.0.0 full pack (CT-free)."""
 
+import argparse
 from fnmatch import fnmatchcase
 import hashlib
 import json
@@ -32,6 +33,23 @@ GREGTECH_BUILD_JAR = DEV / "work/circuit-name-gt/GregTech/build/libs/gregtech-me
 GREGTECH_GTQT19_MIRROR_JAR = DEV / "work/gtqt19/server/mods/gregtech-meowmel-1.12.2-2.0.0.jar"
 SATISMC_BUILD_JAR = DEV / "work/satisfactory-mc/build/libs/satismc-1.0.0.jar"
 OUT = DEV / "work/step3-cleanroom-fullpack/pack"
+STAGING_MARKER_FILE = ".gtqt-staged-pack.json"
+STAGING_MARKER_KIND = "gtqt-staged-cleanroom-pack"
+
+NO_OVERLAP_PROTECTED_ROOTS = (
+    HERE,
+    DEV / "dev",
+    DEV / "docs",
+    BASE,
+    PACK_GROOVY,
+    PACK_CONFIG_ROOT,
+    Path(r"D:\GTQT-Pack"),
+    Path(r"D:\GTQT-Core-1.12.2"),
+    Path(r"D:\GTQT-DrTech-1.12.2"),
+    Path(r"D:\GTQT-Pollution-1.12.2"),
+    Path(r"D:\GTQT-Galaxy-1.12.2"),
+    Path(r"D:\GTQT-PackCompat-1.12.2"),
+)
 
 PACK_CONFIG_SPECS = (
     (
@@ -247,7 +265,7 @@ CANONICAL_MOD_NAMES = {
 REPLACE_JARS = {
     "gregtech-meowmel-1.12.2-2.0.0.jar": GREGTECH_BUILD_JAR,
     "gtqtcore-2.0.0.jar": Path(r"D:\GTQT-Core-1.12.2\build\libs\gtqtcore-2.0.0.jar"),
-    "drtech-1.8.9.jar": Path(r"D:\GTQT-DrTech-1.12.2\build\libs\drtech-1.8.9.jar"),
+    "drtech-2.0.0.jar": Path(r"D:\GTQT-DrTech-1.12.2\build\libs\drtech-2.0.0.jar"),
     "Pollution-1.9.0.jar": Path(r"D:\GTQT-Pollution-1.12.2\build\libs\Pollution-1.9.0.jar"),
     "quantumhue-1.1.2.jar": DEV / "work/nov-pristine-audit/quantumhue-original/build/libs/quantumhue-1.1.2.jar",
     "gtqtgalaxy-1.9.0.jar": Path(r"D:\GTQT-Galaxy-1.12.2\build\libs\gtqtgalaxy-1.9.0.jar"),
@@ -277,6 +295,7 @@ PINNED_DOWNLOAD_SHA256 = {
 }
 
 RETIRED_MOD_JARS = {
+    "drtech-1.8.9.jar",
     "hecharacters-1.12.2-1.4.1.jar",
     "jecharacters-1.12.0-3.7.2.jar",
     "bogosorter-1.6.2.jar",
@@ -291,7 +310,7 @@ REQUIRED_STAGED_MODS = (
     "galacticraft-legacy-564236-6364107.jar",
     "gregtech-meowmel-1.12.2-2.0.0.jar",
     "gtqtcore-2.0.0.jar",
-    "drtech-1.8.9.jar",
+    "drtech-2.0.0.jar",
     "Pollution-1.9.0.jar",
     "quantumhue-1.1.2.jar",
     "gtqtgalaxy-1.9.0.jar",
@@ -369,6 +388,83 @@ DATA_DIRS = ("config", "patchouli_books", "resources", "touhou-little-maid-serve
 
 def sha256(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def paths_overlap(first: Path, second: Path) -> bool:
+    ra = first.resolve()
+    rb = second.resolve()
+    return ra == rb or rb in ra.parents or ra in rb.parents
+
+
+def has_directory_marker(directory: Path, marker_filename: str, expected_kind: str) -> bool:
+    marker_path = directory / marker_filename
+    if not marker_path.is_file() or marker_path.is_symlink():
+        return False
+    try:
+        payload = json.loads(marker_path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return False
+    return isinstance(payload, dict) and payload.get("marker") == expected_kind
+
+
+def write_directory_marker(directory: Path, marker_filename: str, expected_kind: str) -> None:
+    payload = {"marker": expected_kind, "path": str(directory.resolve())}
+    (directory / marker_filename).write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
+
+
+def validate_non_repo_target(
+    target: Path,
+    label: str,
+    extra_protected: tuple[Path, ...] = (),
+    dev_root: Path = DEV,
+) -> Path:
+    resolved = target.resolve()
+    dev_resolved = dev_root.resolve()
+    work_resolved = (dev_resolved / "work").resolve()
+    if len(resolved.parts) <= 2:
+        raise ValueError(f"Refusing {label} near filesystem root: {resolved}")
+    if resolved == dev_resolved or resolved in dev_resolved.parents or resolved == work_resolved:
+        raise ValueError(f"Refusing {label} equal to or above workspace root/work dir: {resolved}")
+    if dev_resolved in resolved.parents and work_resolved not in resolved.parents:
+        raise ValueError(f"Refusing {label} inside {dev_resolved} outside {work_resolved}: {resolved}")
+    for protected in (*NO_OVERLAP_PROTECTED_ROOTS, *extra_protected):
+        prot_resolved = protected.resolve()
+        if paths_overlap(resolved, prot_resolved):
+            raise ValueError(f"Refusing {label} ({resolved}) overlapping protected path {prot_resolved}")
+    for cur in (resolved, *resolved.parents):
+        if cur == dev_resolved:
+            continue
+        if (cur / ".git").exists():
+            raise ValueError(f"Refusing {label} ({resolved}) inside git repository/worktree {cur}")
+    return resolved
+
+
+def validate_stage_out_dir(
+    out_dir: Path,
+    extra_protected: tuple[Path, ...] = (),
+    dev_root: Path = DEV,
+) -> Path:
+    if out_dir.is_symlink():
+        raise ValueError(f"Refusing symlink --out directory: {out_dir}")
+    resolved = validate_non_repo_target(out_dir, "--out", extra_protected=extra_protected, dev_root=dev_root)
+    if resolved.exists():
+        if not resolved.is_dir():
+            raise ValueError(f"--out exists and is not a directory: {resolved}")
+        entries = list(resolved.iterdir())
+        if entries and not has_directory_marker(resolved, STAGING_MARKER_FILE, STAGING_MARKER_KIND):
+            raise RuntimeError(
+                f"Refusing to replace existing non-empty --out directory without {STAGING_MARKER_FILE}: {resolved}"
+            )
+    candidate_root = resolved.parent / (resolved.name + ".staging")
+    if candidate_root.exists():
+        if not candidate_root.is_dir() or candidate_root.is_symlink():
+            raise ValueError(f"Staging candidate path is not a regular directory: {candidate_root}")
+        entries = list(candidate_root.iterdir())
+        if entries and not has_directory_marker(candidate_root, STAGING_MARKER_FILE, STAGING_MARKER_KIND):
+            raise RuntimeError(
+                f"Refusing to clean non-empty candidate staging directory without {STAGING_MARKER_FILE}: {candidate_root}"
+            )
+    return resolved
 
 
 def clean_configs(side_dir: Path) -> None:
@@ -676,7 +772,12 @@ def swap_staged_root(candidate_root: Path, out_root: Path, backup_root: Path) ->
         shutil.rmtree(backup_root)
 
 
-def stage_side(side: str, out_root: Path = OUT) -> dict:
+def stage_side(
+    side: str,
+    out_root: Path = OUT,
+    replace_jars: dict[str, Path] | None = None,
+    add_jars: dict[str, Path] | None = None,
+) -> dict:
     src = BASE / side
     dst = out_root / side
     (dst / "mods").mkdir(parents=True)
@@ -717,7 +818,9 @@ def stage_side(side: str, out_root: Path = OUT) -> dict:
         dst_name = CANONICAL_MOD_NAMES.get(jar.name, jar.name)
         shutil.copyfile(jar, dst / "mods" / dst_name)
 
-    staged_jars = [*REPLACE_JARS.items(), *ADD_JARS.items()]
+    effective_replace = REPLACE_JARS if replace_jars is None else replace_jars
+    effective_add = ADD_JARS if add_jars is None else add_jars
+    staged_jars = [*effective_replace.items(), *effective_add.items()]
     if side == "client":
         staged_jars.extend(ADD_CLIENT_ONLY_JARS.items())
     for name, jar_path in staged_jars:
@@ -758,13 +861,40 @@ def stage_side(side: str, out_root: Path = OUT) -> dict:
     return mods_map
 
 
-def main() -> None:
-    verify_gregtech_sync()
+def parse_args(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--out", type=Path, default=OUT, help="output staged pack directory")
+    parser.add_argument("--gregtech-jar", type=Path, help="override gregtech-meowmel-1.12.2-2.0.0.jar path")
+    parser.add_argument("--gtqtcore-jar", type=Path, help="override gtqtcore-2.0.0.jar path")
+    parser.add_argument("--drtech-jar", type=Path, help="override drtech-2.0.0.jar path")
+    parser.add_argument("--pollution-jar", type=Path, help="override Pollution-1.9.0.jar path")
+    parser.add_argument("--packcompat-jar", type=Path, help="override gtqtpackcompat-1.0.0.jar path")
+    return parser.parse_args(argv)
+
+
+def main(argv=None) -> None:
+    args = parse_args(argv)
+    out_dir = validate_stage_out_dir(args.out)
+    replace_jars = dict(REPLACE_JARS)
+    add_jars = dict(ADD_JARS)
+    if args.gregtech_jar is not None:
+        replace_jars["gregtech-meowmel-1.12.2-2.0.0.jar"] = args.gregtech_jar.resolve(strict=True)
+    else:
+        verify_gregtech_sync()
+    if args.gtqtcore_jar is not None:
+        replace_jars["gtqtcore-2.0.0.jar"] = args.gtqtcore_jar.resolve(strict=True)
+    if args.drtech_jar is not None:
+        replace_jars["drtech-2.0.0.jar"] = args.drtech_jar.resolve(strict=True)
+    if args.pollution_jar is not None:
+        replace_jars["Pollution-1.9.0.jar"] = args.pollution_jar.resolve(strict=True)
+    if args.packcompat_jar is not None:
+        add_jars["gtqtpackcompat-1.0.0.jar"] = args.packcompat_jar.resolve(strict=True)
+
     validate_base_pack(BASE)
 
-    OUT.parent.mkdir(parents=True, exist_ok=True)
-    candidate_root = OUT.parent / "pack.staging"
-    backup_root = OUT.parent / "pack.prev"
+    out_dir.parent.mkdir(parents=True, exist_ok=True)
+    candidate_root = out_dir.parent / (out_dir.name + ".staging")
+    backup_root = out_dir.parent / (out_dir.name + ".prev")
     if backup_root.exists():
         raise RuntimeError(
             f"Leftover backup directory exists at {backup_root}; inspect or clean it before staging"
@@ -772,8 +902,12 @@ def main() -> None:
     if candidate_root.exists():
         shutil.rmtree(candidate_root)
     candidate_root.mkdir(parents=True)
+    write_directory_marker(candidate_root, STAGING_MARKER_FILE, STAGING_MARKER_KIND)
 
-    lock = {side: stage_side(side, out_root=candidate_root) for side in ("server", "client")}
+    lock = {
+        side: stage_side(side, out_root=candidate_root, replace_jars=replace_jars, add_jars=add_jars)
+        for side in ("server", "client")
+    }
     server_only = sorted(set(lock["server"]) - set(lock["client"]))
     if server_only:
         raise RuntimeError(f"Server-only or filename-mismatched JARs detected: {server_only}")
@@ -787,7 +921,7 @@ def main() -> None:
             raise RuntimeError(f"Client-only JAR leaked into server: {name}")
         if name not in lock["client"]:
             raise RuntimeError(f"Client-only JAR missing from client: {name}")
-    for name in (*REPLACE_JARS, *ADD_JARS):
+    for name in (*replace_jars, *add_jars):
         if name not in lock["server"] or name not in lock["client"]:
             raise RuntimeError(f"Shared staged JAR missing from server/client: {name}")
     for side in ("server", "client"):
@@ -820,11 +954,11 @@ def main() -> None:
     )
     (candidate_root / "runtime-lock.json").write_text(json.dumps(lock, indent=2) + "\n", encoding="utf-8")
 
-    swap_staged_root(candidate_root, OUT, backup_root)
+    swap_staged_root(candidate_root, out_dir, backup_root)
 
-    groovy_files = len([p for p in (OUT / "server/groovy").rglob("*") if p.is_file()])
-    zs_files = len(list(OUT.rglob("*.zs")))
-    print(f"Staged trimmed Cleanroom full pack at {OUT}")
+    groovy_files = len([p for p in (out_dir / "server/groovy").rglob("*") if p.is_file()])
+    zs_files = len(list(out_dir.rglob("*.zs")))
+    print(f"Staged trimmed Cleanroom full pack at {out_dir}")
     print(f"  server mods:  {len(lock['server'])}")
     print(f"  client mods:  {len(lock['client'])}")
     print(f"  groovy files: {groovy_files} (from {PACK_GROOVY})")
@@ -836,7 +970,7 @@ def main() -> None:
         f"placeholderMismatches={lang_report['placeholderMismatchCount']} "
         f"dupKeyPrefixes={lang_report['dupKeyPrefixCount']}"
     )
-    for name in (*REPLACE_JARS, *ADD_JARS):
+    for name in (*replace_jars, *add_jars):
         print(f"  {name:40s} {lock['server'][name][:16]}...")
     for name in ADD_CLIENT_ONLY_JARS:
         print(f"  {name:40s} {lock['client'][name][:16]}... (client-only)")
