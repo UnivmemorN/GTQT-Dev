@@ -376,6 +376,7 @@ OMIT_REL_PATHS = {
     "config/InGameInfoXML.cfg",
     "config/quantumhue/igi.json",
     "config/storagedrawers.cfg",
+    "config/tconstruct_oredictcache.dat",
     "resources/jei/lang/zh_cn.lang",
     "resources/ftbquests",
     "resources/ftbmoney",
