@@ -14,11 +14,13 @@ HERE = Path(__file__).resolve().parent
 DEV = HERE.parents[1]
 if str(HERE) not in sys.path:
     sys.path.insert(0, str(HERE))
+import audit_guideqt
 import audit_pack_lang
 
 BASE = DEV / "work/full-pack-upstream-refresh/pack-supergiant"
 PACK_GROOVY = Path(r"D:\GTQT-Pack\overrides\groovy")
 PACK_CONFIG_ROOT = Path(r"D:\GTQT-Pack\overrides\config")
+PACK_GUIDEQT_DIR = PACK_CONFIG_ROOT / "guideQT"
 PACK_POLLUTION_CFG = PACK_CONFIG_ROOT / "pollution.cfg"
 PACK_RENDERLIB_CFG = PACK_CONFIG_ROOT / "renderlib.cfg"
 PACK_JEIINTEGRATION_CFG = PACK_CONFIG_ROOT / "jeiintegration.cfg"
@@ -773,11 +775,32 @@ def swap_staged_root(candidate_root: Path, out_root: Path, backup_root: Path) ->
         shutil.rmtree(backup_root)
 
 
+def sync_guideqt_client(dst: Path, guideqt_dir: Path) -> dict:
+    """Audit and sync GTQT-owned GuideQT namespaces into client/config/guideQT only."""
+    report = audit_guideqt.validate_guideqt_dir(guideqt_dir)
+    if not report["passed"]:
+        raise RuntimeError(
+            "GuideQT audit failed before staging: " + json.dumps(report["errors"], ensure_ascii=False)
+        )
+    dst_guideqt = dst / "config/guideQT"
+    for rel_sub in audit_guideqt.ALLOWED_SYNC_SUBDIRS:
+        src_sub = guideqt_dir / rel_sub
+        dst_sub = dst_guideqt / rel_sub
+        if dst_sub.exists():
+            shutil.rmtree(dst_sub)
+        if not src_sub.is_dir():
+            continue
+        dst_sub.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copytree(src_sub, dst_sub)
+    return report
+
+
 def stage_side(
     side: str,
     out_root: Path = OUT,
     replace_jars: dict[str, Path] | None = None,
     add_jars: dict[str, Path] | None = None,
+    guideqt_dir: Path | None = None,
 ) -> dict:
     src = BASE / side
     dst = out_root / side
@@ -798,6 +821,8 @@ def stage_side(
     shutil.copytree(PACK_GROOVY, dst / "groovy")
 
     sync_pack_configs(dst)
+    if side == "client" and guideqt_dir is not None:
+        sync_guideqt_client(dst, guideqt_dir)
 
     if side == "server":
         (dst / "server.properties").write_text(
@@ -870,6 +895,7 @@ def parse_args(argv=None):
     parser.add_argument("--drtech-jar", type=Path, help="override drtech-2.0.0.jar path")
     parser.add_argument("--pollution-jar", type=Path, help="override Pollution-1.9.0.jar path")
     parser.add_argument("--packcompat-jar", type=Path, help="override gtqtpackcompat-1.0.0.jar path")
+    parser.add_argument("--guideqt-dir", type=Path, help="override overrides/config/guideQT directory (client-only)")
     return parser.parse_args(argv)
 
 
@@ -890,6 +916,16 @@ def main(argv=None) -> None:
         replace_jars["Pollution-1.9.0.jar"] = args.pollution_jar.resolve(strict=True)
     if args.packcompat_jar is not None:
         add_jars["gtqtpackcompat-1.0.0.jar"] = args.packcompat_jar.resolve(strict=True)
+    guideqt_dir: Path | None = None
+    if args.guideqt_dir is not None:
+        guideqt_dir = args.guideqt_dir.resolve(strict=True)
+    elif PACK_GUIDEQT_DIR.is_dir():
+        guideqt_dir = PACK_GUIDEQT_DIR.resolve(strict=True)
+    guideqt_report = audit_guideqt.validate_guideqt_dir(guideqt_dir) if guideqt_dir is not None else None
+    if guideqt_report is not None and not guideqt_report["passed"]:
+        raise RuntimeError(
+            "GuideQT audit failed: " + json.dumps(guideqt_report["errors"], ensure_ascii=False)
+        )
 
     validate_base_pack(BASE)
 
@@ -906,9 +942,17 @@ def main(argv=None) -> None:
     write_directory_marker(candidate_root, STAGING_MARKER_FILE, STAGING_MARKER_KIND)
 
     lock = {
-        side: stage_side(side, out_root=candidate_root, replace_jars=replace_jars, add_jars=add_jars)
+        side: stage_side(
+            side,
+            out_root=candidate_root,
+            replace_jars=replace_jars,
+            add_jars=add_jars,
+            guideqt_dir=guideqt_dir,
+        )
         for side in ("server", "client")
     }
+    if (candidate_root / "server/config/guideQT/pages/gtqt").exists():
+        raise RuntimeError("Client-only GuideQT pages leaked into server/config/guideQT/pages/gtqt")
     server_only = sorted(set(lock["server"]) - set(lock["client"]))
     if server_only:
         raise RuntimeError(f"Server-only or filename-mismatched JARs detected: {server_only}")
@@ -953,6 +997,10 @@ def main(argv=None) -> None:
     (candidate_root / "lang-audit.json").write_text(
         json.dumps(lang_report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
     )
+    if guideqt_report is not None:
+        (candidate_root / "guideqt-audit.json").write_text(
+            json.dumps(guideqt_report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
+        )
     (candidate_root / "runtime-lock.json").write_text(json.dumps(lock, indent=2) + "\n", encoding="utf-8")
 
     swap_staged_root(candidate_root, out_dir, backup_root)
