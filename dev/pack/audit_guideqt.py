@@ -38,8 +38,12 @@ PHASE25_ANTI_DRIFT_TOKENS: dict[str, tuple[str, ...]] = {
     "gtqt": ("GTQT 热力与气压指南", "/guideqt validate", "/thermalsim"),
     "gtqt/thermal": ("293 K", "0.255", "1000", "1350", "1550", "2200", "超温拒收", "工艺温差", "耐温余量"),
     "gtqt/pressure": ("101.3 kPa", "Pa·L/s", "工艺压强裕量", "105%", "95%"),
-    "gtqt/exchange": ("573–2200 K", "20%", "2 HU", "1 EU", "1 L"),
-    "gtqt/refrigeration": ("25", "200 L", "80 EU", "180 HU", "363 K", "13.9 L/t", "100 L/t", "12,000 EU", "11520", "480 EU"),
+    "gtqt/exchange": ("573–2200 K", "20%", "2 HU", "1 EU", "1 L", "64,000 L", "预付有限冷量账本", "5 tick"),
+    "gtqt/refrigeration": (
+        "25", "200 L", "80 EU", "180 HU", "363 K", "13.9 L/t", "100 L/t",
+        "12,000 EU", "11520", "480 EU", "500 L/t", "2,000 L/t", "3,600 HU/t",
+        "64,000 L", "1,080 HU/t", "2,160 HU/t", "4,320 HU/t",
+    ),
     "gtqt/regulator": ("红石高开", "红石低开", "热源超出管道或受端耐温", "目标温度上限"),
     "gtqt/simulator": ("/thermalsim", "真空缓冲", "热管保温", "储热缓冲", "阀门隔离"),
 }
