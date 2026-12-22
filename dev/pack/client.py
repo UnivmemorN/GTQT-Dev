@@ -129,7 +129,7 @@ def build_probe(classes, mods, jdk, classpath):
             zipfile.writestr(info, file.read_bytes(), compress_type=ZIP_DEFLATED)
 
 
-def hidden_client(command, game, log, timeout):
+def hidden_client(command, game, log, timeout, abort_check=None):
     # A private, never-switched desktop permits an actual LWJGL2 display without taking input or focus.
     import win32con
     import win32event
@@ -154,6 +154,10 @@ def hidden_client(command, game, log, timeout):
             try:
                 deadline = time.monotonic() + timeout
                 while win32event.WaitForSingleObject(process, 1000) == win32event.WAIT_TIMEOUT:
+                    if abort_check is not None:
+                        reason = abort_check()
+                        if reason:
+                            raise RuntimeError(str(reason))
                     # LoliASM and other crash handlers can leave a live GUI instead of exiting.
                     report = next((game / "crash-reports").glob("crash-*-client.txt"), None)
                     if report:

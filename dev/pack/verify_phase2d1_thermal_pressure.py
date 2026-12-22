@@ -7,7 +7,7 @@ runtime directories (never into staged `pack/`), runs loopback server + 1280x720
 inset non-coverable housing, default-off & deterministic 1:1 exclusive controller lease (`CONFLICT`), live EBF
 temperature-weighted sensible preheat rebate (zero coil temperature inflation, zero credit on blocked muffler or
 disable), live VacuumFreezer & laser-powered MegaVacuumFreezer closed 1:1 L2 refrigerant exchange (`HOT_OUTPUT_FULL`
-cutoff, `OUTPUT_BLOCKED` -> `VOID_FLUIDS` recovery, `WRONG_MAP` veto on non-vacuum maps), and 3 native 1280x720 FBO
+cutoff, `OUTPUT_BLOCKED` -> `VOID_ITEMS` recovery, `WRONG_MAP` veto on non-vacuum maps), and 3 native 1280x720 FBO
 `.png` MUI2 screenshots.
 """
 

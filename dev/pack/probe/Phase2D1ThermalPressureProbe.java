@@ -33,6 +33,7 @@ public final class Phase2D1ThermalPressureProbe {
 
     private static final Logger LOGGER = LogManager.getLogger("gtqtphase2d1thermalpressureprobe");
     private static final String USER = "Pack19Probe";
+    private static final int GUI_TIMEOUT_TICKS = 1300;
 
     private static final String[] SCREENSHOT_NAMES = {
             "01_external_heat_exchange_ebf_active_mui2.png",
@@ -100,6 +101,8 @@ public final class Phase2D1ThermalPressureProbe {
     private int clientValidChunkTicks;
 
     private int clientGuiStageCompleted;
+    private Object clientMegaVfColdPos;
+    private Object clientVfColdPos;
     private int clientStageTicks;
     private boolean clientStageCaptured;
     private String pendingScreenshotName;
@@ -838,7 +841,8 @@ public final class Phase2D1ThermalPressureProbe {
             clientValidChunkTicks++;
 
             Class<?> imuiScreenCls = Class.forName("com.cleanroommc.modularui.api.IMuiScreen");
-            if (gui != null && imuiScreenCls.isInstance(gui) && pendingScreenshotName == null
+            if (clientValidChunkTicks < GUI_TIMEOUT_TICKS && gui != null && imuiScreenCls.isInstance(gui)
+                    && pendingScreenshotName == null
                     && clientGuiStageCompleted < SCREENSHOT_NAMES.length) {
                 Object modularScreen = imuiScreenCls.getMethod("getScreen").invoke(gui);
                 String verifiedTarget = resolveVerifiedGuiStageTarget(modularScreen, clientGuiStageCompleted);
@@ -860,7 +864,7 @@ public final class Phase2D1ThermalPressureProbe {
                 return;
             }
 
-            if (clientValidChunkTicks >= 1300
+            if (clientValidChunkTicks >= GUI_TIMEOUT_TICKS
                     && (clientGuiStageCompleted < SCREENSHOT_NAMES.length || capturedScreenshots < SCREENSHOT_NAMES.length)) {
                 clientFinished = true;
                 LOGGER.error("GTQT_PACK_CLIENT_FAILED reason=guiStageTimeout stage=" + clientGuiStageCompleted
@@ -944,7 +948,7 @@ public final class Phase2D1ThermalPressureProbe {
         }
     }
 
-    private static String resolveVerifiedGuiStageTarget(Object modularScreen, int stageIndex) throws Exception {
+    private String resolveVerifiedGuiStageTarget(Object modularScreen, int stageIndex) throws Exception {
         if (modularScreen == null || stageIndex < 0 || stageIndex >= SCREENSHOT_NAMES.length) {
             return null;
         }
@@ -964,9 +968,20 @@ public final class Phase2D1ThermalPressureProbe {
         if (!cls.isInstance(mte)) return null;
         String kind = invokeNoArg(mte, "getKind").toString();
         if (stageIndex == 0) {
-            return "HEAT".equals(kind) ? "MetaTileEntityExternalThermalExchange:HEAT" : null;
+            if (!"HEAT".equals(kind)) return null;
+            // Use the EBF module as the fixed origin of buildServerTestRig, independent of player movement.
+            if (clientMegaVfColdPos == null) {
+                int x = (Integer) invokeNoArg(guiData, "getX");
+                int y = (Integer) invokeNoArg(guiData, "getY");
+                int z = (Integer) invokeNoArg(guiData, "getZ");
+                clientMegaVfColdPos = newBlockPos(x + 26, y + 1, z);
+                clientVfColdPos = newBlockPos(x + 10, y + 1, z);
+            }
+            return "MetaTileEntityExternalThermalExchange:HEAT";
         }
-        return "COLD".equals(kind) ? "MetaTileEntityExternalThermalExchange:COLD" : null;
+        Object expected = stageIndex == 1 ? clientMegaVfColdPos : clientVfColdPos;
+        if (!"COLD".equals(kind) || !invokeNoArg(guiData, "getBlockPos").equals(expected)) return null;
+        return "MetaTileEntityExternalThermalExchange:COLD@" + expected;
     }
 
     private static void resetRingToCasing(Object world, int cx, int y, int cz, Object state, boolean skipFrontCenter)

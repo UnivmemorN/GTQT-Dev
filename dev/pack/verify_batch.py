@@ -63,11 +63,15 @@ def verify_side(instance, accepted, expected, side):
     return snapshot
 
 
-def pump_log(proc, out, events):
+def pump_log(proc, out, events, on_line=None):
     for line in proc.stdout:
         out.write(line)
         out.flush()
+        if on_line is not None:
+            on_line(line)
         events.put(line)
+    if on_line is not None:
+        on_line(None)
     events.put(None)
 
 
