@@ -34,6 +34,7 @@ WORLD_SETTINGS_REL = Path("defaultworldgenerator-port/worldsettings.data")
 GREGTECH_BUILD_JAR = DEV / "work/circuit-name-gt/GregTech/build/libs/gregtech-meowmel-1.12.2-2.0.0.jar"
 GREGTECH_GTQT19_MIRROR_JAR = DEV / "work/gtqt19/server/mods/gregtech-meowmel-1.12.2-2.0.0.jar"
 SATISMC_BUILD_JAR = DEV / "work/satisfactory-mc/build/libs/satismc-1.0.0.jar"
+STRUCTURELIB_BUILD_JAR = DEV / "work/src-private/StructureLib/build/libs/structurelib-1.0.0.jar"
 OUT = DEV / "work/step3-cleanroom-fullpack/pack"
 STAGING_MARKER_FILE = ".gtqt-staged-pack.json"
 STAGING_MARKER_KIND = "gtqt-staged-cleanroom-pack"
@@ -272,6 +273,7 @@ REPLACE_JARS = {
     "quantumhue-1.1.2.jar": DEV / "work/nov-pristine-audit/quantumhue-original/build/libs/quantumhue-1.1.2.jar",
     "gtqtgalaxy-1.9.0.jar": Path(r"D:\GTQT-Galaxy-1.12.2\build\libs\gtqtgalaxy-1.9.0.jar"),
     "satismc-1.0.0.jar": SATISMC_BUILD_JAR,
+    "structurelib-1.0.0.jar": STRUCTURELIB_BUILD_JAR,
     "bogosorter-1.6.4.jar": DEV / "work/pack19-manifest/downloads/bogosorter-1.6.4.jar",
 }
 
@@ -318,6 +320,7 @@ REQUIRED_STAGED_MODS = (
     "gtqtgalaxy-1.9.0.jar",
     "gtqtpackcompat-1.0.0.jar",
     "satismc-1.0.0.jar",
+    "structurelib-1.0.0.jar",
     "bogosorter-1.6.4.jar",
 )
 
@@ -895,6 +898,7 @@ def parse_args(argv=None):
     parser.add_argument("--drtech-jar", type=Path, help="override drtech-2.0.0.jar path")
     parser.add_argument("--pollution-jar", type=Path, help="override Pollution-1.9.0.jar path")
     parser.add_argument("--packcompat-jar", type=Path, help="override gtqtpackcompat-1.0.0.jar path")
+    parser.add_argument("--structurelib-jar", type=Path, help="override structurelib-1.0.0.jar path")
     parser.add_argument("--guideqt-dir", type=Path, help="override overrides/config/guideQT directory (client-only)")
     return parser.parse_args(argv)
 
@@ -916,6 +920,8 @@ def main(argv=None) -> None:
         replace_jars["Pollution-1.9.0.jar"] = args.pollution_jar.resolve(strict=True)
     if args.packcompat_jar is not None:
         add_jars["gtqtpackcompat-1.0.0.jar"] = args.packcompat_jar.resolve(strict=True)
+    if args.structurelib_jar is not None:
+        replace_jars["structurelib-1.0.0.jar"] = args.structurelib_jar.resolve(strict=True)
     guideqt_dir: Path | None = None
     if args.guideqt_dir is not None:
         guideqt_dir = args.guideqt_dir.resolve(strict=True)
