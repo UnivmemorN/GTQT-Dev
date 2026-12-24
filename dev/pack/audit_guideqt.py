@@ -36,7 +36,11 @@ NON_ASCII_RE = re.compile(r"[^\x00-\x7F]")
 
 PHASE25_ANTI_DRIFT_TOKENS: dict[str, tuple[str, ...]] = {
     "gtqt": ("GTQT 热力与气压指南", "/guideqt validate", "/thermalsim"),
-    "gtqt/thermal": ("293 K", "0.255", "1000", "1350", "1550", "2200", "超温拒收", "工艺温差", "耐温余量"),
+    "gtqt/thermal": (
+        "293 K", "0.255", "1000", "1350", "1550", "2200", "超温拒收", "工艺温差", "耐温余量",
+        "573 K", "850 K", "1,193 K", "432,000 HU", "864,000 HU", "1,296,000 HU",
+        "281–293 K", "120,000 HU", "100 L/t", "1,000 HU/t",
+    ),
     "gtqt/pressure": ("101.3 kPa", "Pa·L/s", "工艺压强裕量", "105%", "95%"),
     "gtqt/exchange": ("573–2200 K", "20%", "2 HU", "1 EU", "1 L", "64,000 L", "预付有限冷量账本", "5 tick"),
     "gtqt/refrigeration": (
@@ -48,7 +52,7 @@ PHASE25_ANTI_DRIFT_TOKENS: dict[str, tuple[str, ...]] = {
         "红石高开", "红石低开", "热源超出管道或受端耐温", "目标温度上限",
         "等待受端降温", "滞回", "安全调温器", "1,350 K", "1,673 K", "2,200 K", "输入输出热网相连",
     ),
-    "gtqt/simulator": ("/thermalsim", "真空缓冲", "热管保温", "储热缓冲", "阀门隔离"),
+    "gtqt/simulator": ("/thermalsim", "真空缓冲", "热管保温", "储热缓冲", "相变稳温", "铝硅 PCM", "阀门隔离"),
 }
 
 
