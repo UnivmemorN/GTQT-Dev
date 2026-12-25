@@ -44,6 +44,7 @@ PHASE25_ANTI_DRIFT_TOKENS: dict[str, tuple[str, ...]] = {
     "gtqt/pressure": (
         "101.3 kPa", "Pa·L/s", "工艺压强裕量", "105%", "95%",
         "0.25 L", "383 K", "423 K", "463 K", "90%", "85%", "200 tick", "75%", "85.7%", "1784 K",
+        "14,960 HU", "16,560 HU", "38,400 EU", "0.2 MPa/t", "pendingOutputs", "REWORK_WAIT", "ingotHot", "25%",
     ),
     "gtqt/exchange": ("573–2200 K", "20%", "2 HU", "1 EU", "1 L", "64,000 L", "预付有限冷量账本", "5 tick"),
     "gtqt/refrigeration": (
