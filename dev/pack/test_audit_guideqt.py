@@ -78,6 +78,28 @@ class GuideQTAuditTest(unittest.TestCase):
         self.assertTrue((dst / "config/guideQT/pages/gtqt/index.md").is_file())
         self.assertEqual('{"autoUpdate":true}', (dst / "config/guideQT/settings.json").read_text(encoding="utf-8"))
 
+    def test_validates_simulation_fences(self) -> None:
+        self._write(
+            "pages/gtqt/index.md",
+            "---\ntitle: Root\nposition: 1\n---\n"
+            "```simulation\nscene: gtqtcore:process_window\npreset: gtqtcore:tungsten_steel_gear\nview: tp\nheight: 280\n```\n",
+        )
+        rep = ag.validate_guideqt_dir(self.root, check_anti_drift=False)
+        self.assertTrue(rep["passed"], rep["errors"])
+        self.assertEqual(1, rep["simulationCount"])
+
+        self._write(
+            "pages/gtqt/bad.md",
+            "---\ntitle: Bad\nparent: gtqt\nposition: 2\n---\n"
+            "```simulation\nscene: bad_id\nunknown: 1\nheight: tall\n```\n",
+        )
+        rep_bad = ag.validate_guideqt_dir(self.root, check_anti_drift=False)
+        self.assertFalse(rep_bad["passed"])
+        joined = "\n".join(rep_bad["errors"])
+        self.assertIn("invalid scene id", joined)
+        self.assertIn("unknown parameter", joined)
+        self.assertIn("invalid height", joined)
+
 
 if __name__ == "__main__":
     unittest.main()

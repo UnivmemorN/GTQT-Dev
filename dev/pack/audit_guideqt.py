@@ -24,6 +24,14 @@ PROTECTED_ROOT_FILES = frozenset({"book.json", "settings.json"})
 PROTECTED_PREFIXES = ("pages/index.md", "pages/guide/", "pages/examples/")
 ALLOWED_SYNC_SUBDIRS = ("pages/gtqt", "assets/gtqt", "structures/gtqt")
 VALID_CHART_TYPES = frozenset({"line", "bar", "pie", "折线", "柱状", "饼图"})
+VALID_SIM_KEYS = frozenset({"scene", "preset", "mode", "view", "height"})
+KNOWN_SIM_SCENES = frozenset({
+    "gtqtcore:process_window",
+    "gtqtcore:network_compare",
+    "gtqtcore:failure_lab",
+})
+SIM_SCENE_RE = re.compile(r"^[a-z0-9_.-]+:[a-z0-9_./-]+$")
+SIM_TOKEN_RE = re.compile(r"^[a-zA-Z0-9_./-]+$")
 
 FRONTMATTER_RE = re.compile(r"\A---\s*\n(.*?)\n---(?:\s*\n|\Z)", re.DOTALL)
 A_HREF_RE = re.compile(r"<a\b[^>]*\bhref\s*=\s*['\"]([^'\"]+)['\"][^>]*>", re.IGNORECASE)
@@ -41,7 +49,7 @@ PHASE25_ANTI_DRIFT_TOKENS: dict[str, tuple[str, ...]] = {
         "573 K", "850 K", "1,193 K", "432,000 HU", "864,000 HU", "1,296,000 HU",
         "281–293 K", "120,000 HU", "100 L/t", "1,000 HU/t",
         "256 HU/L", "1,073 K", "1,123 K", "101,325 Pa·L", "4 HU/L", "323 K", "120 EU/L",
-        "100 MPa / 1 GPa / 10 GPa", "23 / 23 / 91",
+        "100 MPa / 1 GPa / 10 GPa", "23 / 23 / 91", "gtqtcore:network_compare", "pcm_storage",
     ),
     "gtqt/pressure": (
         "101.3 kPa", "Pa·L/s", "工艺压强裕量", "105%", "95%",
@@ -49,6 +57,7 @@ PHASE25_ANTI_DRIFT_TOKENS: dict[str, tuple[str, ...]] = {
         "14,960 HU", "16,560 HU", "38,400 EU", "0.2 MPa/t", "pendingOutputs", "REWORK_WAIT", "ingotHot", "25%",
         "1,000 Pa", "2,000 Pa", "96 L/s", "0.001 Pa", "250,000 Pa·L", "576 L/s", "1.0E-5 Pa", "384 L/s", "1,000,000 Pa·L",
         "1,941 K", "1,500 tick", "1,400 K", "17 Pa", "1,132 K", "180 Pa", "353 K", "7.5 HU/t", "15.0 HU/t", "20,000 Pa/tick",
+        "gtqtcore:process_window", "gtqtcore:tungsten_steel_gear",
     ),
     "gtqt/exchange": ("573–2200 K", "20%", "2 HU", "1 EU", "1 L", "64,000 L", "预付有限冷量账本", "5 tick"),
     "gtqt/refrigeration": (
@@ -61,7 +70,15 @@ PHASE25_ANTI_DRIFT_TOKENS: dict[str, tuple[str, ...]] = {
         "红石高开", "红石低开", "热源超出管道或受端耐温", "目标温度上限",
         "等待受端降温", "滞回", "安全调温器", "1,350 K", "1,673 K", "2,200 K", "输入输出热网相连",
     ),
-    "gtqt/simulator": ("/thermalsim", "真空缓冲", "热管保温", "储热缓冲", "相变稳温", "铝硅 PCM", "阀门隔离"),
+    "gtqt/simulator": (
+        "/thermalsim", "/thermalsim compare", "/thermalsim window", "/thermalsim lab",
+        "gtqtcore:network_compare", "真空缓冲", "热管保温", "储热缓冲", "相变稳温", "铝硅 PCM", "阀门隔离",
+    ),
+    "gtqt/troubleshooting": (
+        "典型事故与故障复现台", "gtqtcore:failure_lab", "boiler_starve", "pipe_overheat",
+        "vacuum_dead_volume", "backpressure_surge", "wall_envelope_breach", "storage_pingpong",
+        "/thermalsim lab", "PIPE_TEMP_MISMATCH", "EXCESS_DEAD_VOLUME", "ChamberSafety",
+    ),
 }
 
 
@@ -162,6 +179,7 @@ def validate_guideqt_dir(guideqt_dir: Path, *, check_anti_drift: bool = True) ->
             "pageCount": 0,
             "pages": [],
             "chartCount": 0,
+            "simulationCount": 0,
             "linkCount": 0,
             "errors": [f"GuideQT directory does not exist: {guideqt_dir}"],
             "passed": False,
@@ -231,8 +249,9 @@ def validate_guideqt_dir(guideqt_dir: Path, *, check_anti_drift: bool = True) ->
             seen.add(cur)
             cur = pages.get(cur, {}).get("parent", "")
 
-    # Validate body links, assets, charts, and JLaTeXMath ASCII safety
+    # Validate body links, assets, charts, simulation fences, and JLaTeXMath ASCII safety
     chart_count = 0
+    simulation_count = 0
     link_count = 0
     for pid, info in pages.items():
         body = info["body"]
@@ -262,6 +281,71 @@ def validate_guideqt_dir(guideqt_dir: Path, *, check_anti_drift: bool = True) ->
         while i < len(lines):
             trimmed = lines[i].strip()
             low = trimmed.lower()
+            if trimmed == "```simulation":
+                simulation_count += 1
+                close_idx = -1
+                for j in range(i + 1, len(lines)):
+                    if lines[j].strip() == "```":
+                        close_idx = j
+                        break
+                if close_idx < 0:
+                    errors.append(f"{pid}: unclosed ```simulation block at line {i + 1}")
+                    break
+                body_len = close_idx - i - 1
+                if body_len > 32:
+                    errors.append(f"{pid}: ```simulation block exceeds 32 lines ({body_len})")
+                params: dict[str, str] = {}
+                for k in range(i + 1, close_idx):
+                    raw_line = lines[k]
+                    if len(raw_line) > 256:
+                        errors.append(f"{pid}: ```simulation line {k + 1} exceeds 256 characters")
+                    cleaned = raw_line.split("#", 1)[0].strip()
+                    if not cleaned:
+                        continue
+                    if len(params) >= 16:
+                        errors.append(f"{pid}: ```simulation block exceeds 16 parameters")
+                        break
+                    if ":" not in cleaned:
+                        errors.append(f"{pid}: ```simulation line {k + 1} missing 'key: value'")
+                        continue
+                    key, val = cleaned.split(":", 1)
+                    key = key.strip()
+                    val = val.strip()
+                    if key == "view":
+                        key = "mode"
+                    if key not in VALID_SIM_KEYS:
+                        errors.append(f"{pid}: ```simulation unknown parameter {key!r}")
+                        continue
+                    if key in params:
+                        errors.append(f"{pid}: ```simulation duplicate parameter {key!r}")
+                        continue
+                    if key == "scene":
+                        if not SIM_SCENE_RE.match(val):
+                            errors.append(f"{pid}: ```simulation invalid scene id {val!r}")
+                        elif check_anti_drift and val not in KNOWN_SIM_SCENES:
+                            errors.append(f"{pid}: ```simulation unregistered GTQT scene {val!r}")
+                    elif key in ("preset", "mode"):
+                        if not (SIM_TOKEN_RE.match(val) or SIM_SCENE_RE.match(val)):
+                            errors.append(f"{pid}: ```simulation invalid {key} value {val!r}")
+                    elif key == "height":
+                        try:
+                            int(val)
+                        except ValueError:
+                            errors.append(f"{pid}: ```simulation invalid height {val!r}")
+                    params[key] = val
+                if "scene" not in params:
+                    errors.append(f"{pid}: ```simulation block missing required 'scene' parameter")
+                i = close_idx + 1
+                continue
+            elif trimmed.startswith("```"):
+                close_idx = -1
+                for j in range(i + 1, len(lines)):
+                    if lines[j].strip().startswith("```"):
+                        close_idx = j
+                        break
+                if close_idx >= 0:
+                    i = close_idx + 1
+                    continue
             if low.startswith("<chart"):
                 chart_count += 1
                 inner = trimmed[1 : trimmed.find(">")] if ">" in trimmed else trimmed[1:]
@@ -331,6 +415,7 @@ def validate_guideqt_dir(guideqt_dir: Path, *, check_anti_drift: bool = True) ->
         "pageCount": len(pages),
         "pages": sorted(pages.keys()),
         "chartCount": chart_count,
+        "simulationCount": simulation_count,
         "linkCount": link_count,
         "errors": errors,
         "passed": len(errors) == 0,
