@@ -65,6 +65,7 @@ PHASE25_ANTI_DRIFT_TOKENS: dict[str, tuple[str, ...]] = {
         "12,000 EU", "11520", "480 EU", "500 L/t", "2,000 L/t", "3,600 HU/t",
         "64,000 L", "1,080 HU/t", "2,160 HU/t", "4,320 HU/t",
         "77 K", "4.2 K", "780 HU", "1,920 EU", "2,720 HU", "250 L 液氮", "500 L 液氦", "160 tick",
+        "848", "20 L/t", "GTQTCore_ThermalRelays.dat", "Settling", "Reclaim", "生产预算",
     ),
     "gtqt/regulator": (
         "红石高开", "红石低开", "热源超出管道或受端耐温", "目标温度上限",
