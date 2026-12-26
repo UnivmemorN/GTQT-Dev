@@ -89,6 +89,22 @@ class PackPathSafetyTest(unittest.TestCase):
         self.assertEqual(pack_dir.resolve(), resolved_pack)
         self.assertEqual(results_dir.resolve(), resolved_results)
 
+    def test_sync_pack_configs_copies_default_quests_override(self) -> None:
+        dst = Path(self._tmp.name) / "staged-side"
+        dst.mkdir(parents=True)
+        override_quests = Path(self._tmp.name) / "DefaultQuests.json"
+        override_quests.write_text('{"questDatabase:9":{}}\n', encoding="utf-8")
+
+        stg.sync_pack_configs(dst, default_quests=override_quests)
+        staged = dst / "config" / stg.DEFAULT_QUESTS_REL
+        self.assertTrue(staged.is_file())
+        self.assertEqual(override_quests.read_text(encoding="utf-8"), staged.read_text(encoding="utf-8"))
+
+        empty_quests = Path(self._tmp.name) / "EmptyQuests.json"
+        empty_quests.write_text("", encoding="utf-8")
+        with self.assertRaises(ValueError):
+            stg.sync_pack_configs(dst, default_quests=empty_quests)
+
 
 if __name__ == "__main__":
     unittest.main()

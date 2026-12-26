@@ -30,7 +30,9 @@ PACK_STELLAR_CORE_CFG = PACK_CONFIG_ROOT / "stellar_core.cfg"
 PACK_LOLIASM_CFG = PACK_CONFIG_ROOT / "loliasm.cfg"
 PACK_VINTAGEFIX_PROPS = PACK_CONFIG_ROOT / "vintagefix.properties"
 PACK_RTGC_CFG = PACK_CONFIG_ROOT / "RTGC/rtgc.cfg"
+PACK_DEFAULT_QUESTS = PACK_CONFIG_ROOT / "betterquesting/DefaultQuests.json"
 WORLD_SETTINGS_REL = Path("defaultworldgenerator-port/worldsettings.data")
+DEFAULT_QUESTS_REL = Path("betterquesting/DefaultQuests.json")
 GREGTECH_BUILD_JAR = DEV / "work/circuit-name-gt/GregTech/build/libs/gregtech-meowmel-1.12.2-2.0.0.jar"
 GREGTECH_GTQT19_MIRROR_JAR = DEV / "work/gtqt19/server/mods/gregtech-meowmel-1.12.2-2.0.0.jar"
 SATISMC_BUILD_JAR = DEV / "work/satisfactory-mc/build/libs/satismc-1.0.0.jar"
@@ -582,7 +584,7 @@ def audit_satismc_jar(jar_path: Path) -> None:
         )
 
 
-def sync_pack_configs(dst: Path) -> None:
+def sync_pack_configs(dst: Path, default_quests: Path | None = None) -> None:
     world_settings = PACK_CONFIG_ROOT / WORLD_SETTINGS_REL
     if not world_settings.is_file():
         raise FileNotFoundError(f"Missing world presets: {world_settings}")
@@ -591,6 +593,14 @@ def sync_pack_configs(dst: Path) -> None:
     presets_dst = dst / "config" / WORLD_SETTINGS_REL
     presets_dst.parent.mkdir(parents=True, exist_ok=True)
     shutil.copyfile(world_settings, presets_dst)
+    quests_src = PACK_DEFAULT_QUESTS if default_quests is None else default_quests
+    if not quests_src.is_file():
+        raise FileNotFoundError(f"Missing DefaultQuests.json: {quests_src}")
+    if quests_src.stat().st_size == 0:
+        raise ValueError(f"Empty DefaultQuests.json: {quests_src}")
+    quests_dst = dst / "config" / DEFAULT_QUESTS_REL
+    quests_dst.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(quests_src, quests_dst)
     for src_path, rel_dst, required_lines in PACK_CONFIG_SPECS:
         verify_config_lines(src_path, required_lines)
         cfg_dst = dst / rel_dst
@@ -804,6 +814,7 @@ def stage_side(
     replace_jars: dict[str, Path] | None = None,
     add_jars: dict[str, Path] | None = None,
     guideqt_dir: Path | None = None,
+    default_quests: Path | None = None,
 ) -> dict:
     src = BASE / side
     dst = out_root / side
@@ -823,7 +834,7 @@ def stage_side(
         raise FileNotFoundError(f"Missing GroovyScript source directory: {PACK_GROOVY}")
     shutil.copytree(PACK_GROOVY, dst / "groovy")
 
-    sync_pack_configs(dst)
+    sync_pack_configs(dst, default_quests=default_quests)
     if side == "client" and guideqt_dir is not None:
         sync_guideqt_client(dst, guideqt_dir)
 
@@ -901,6 +912,7 @@ def parse_args(argv=None):
     parser.add_argument("--structurelib-jar", type=Path, help="override structurelib-1.0.0.jar path")
     parser.add_argument("--quantumhue-jar", type=Path, help="override quantumhue-1.1.2.jar path")
     parser.add_argument("--guideqt-dir", type=Path, help="override overrides/config/guideQT directory (client-only)")
+    parser.add_argument("--default-quests", type=Path, help="override overrides/config/betterquesting/DefaultQuests.json path")
     return parser.parse_args(argv)
 
 
@@ -930,6 +942,11 @@ def main(argv=None) -> None:
         guideqt_dir = args.guideqt_dir.resolve(strict=True)
     elif PACK_GUIDEQT_DIR.is_dir():
         guideqt_dir = PACK_GUIDEQT_DIR.resolve(strict=True)
+    default_quests = (
+        args.default_quests.resolve(strict=True)
+        if args.default_quests is not None
+        else PACK_DEFAULT_QUESTS.resolve(strict=True)
+    )
     guideqt_report = audit_guideqt.validate_guideqt_dir(guideqt_dir) if guideqt_dir is not None else None
     if guideqt_report is not None and not guideqt_report["passed"]:
         raise RuntimeError(
@@ -957,9 +974,15 @@ def main(argv=None) -> None:
             replace_jars=replace_jars,
             add_jars=add_jars,
             guideqt_dir=guideqt_dir,
+            default_quests=default_quests,
         )
         for side in ("server", "client")
     }
+    expected_quests_sha = sha256(default_quests)
+    for side in ("server", "client"):
+        staged_quests = candidate_root / side / "config" / DEFAULT_QUESTS_REL
+        if sha256(staged_quests) != expected_quests_sha:
+            raise RuntimeError(f"DefaultQuests.json SHA-256 mismatch on {side}: {staged_quests}")
     if (candidate_root / "server/config/guideQT/pages/gtqt").exists():
         raise RuntimeError("Client-only GuideQT pages leaked into server/config/guideQT/pages/gtqt")
     server_only = sorted(set(lock["server"]) - set(lock["client"]))
