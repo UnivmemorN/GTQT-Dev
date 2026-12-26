@@ -899,6 +899,7 @@ def parse_args(argv=None):
     parser.add_argument("--pollution-jar", type=Path, help="override Pollution-1.9.0.jar path")
     parser.add_argument("--packcompat-jar", type=Path, help="override gtqtpackcompat-1.0.0.jar path")
     parser.add_argument("--structurelib-jar", type=Path, help="override structurelib-1.0.0.jar path")
+    parser.add_argument("--quantumhue-jar", type=Path, help="override quantumhue-1.1.2.jar path")
     parser.add_argument("--guideqt-dir", type=Path, help="override overrides/config/guideQT directory (client-only)")
     return parser.parse_args(argv)
 
@@ -922,6 +923,8 @@ def main(argv=None) -> None:
         add_jars["gtqtpackcompat-1.0.0.jar"] = args.packcompat_jar.resolve(strict=True)
     if args.structurelib_jar is not None:
         replace_jars["structurelib-1.0.0.jar"] = args.structurelib_jar.resolve(strict=True)
+    if args.quantumhue_jar is not None:
+        replace_jars["quantumhue-1.1.2.jar"] = args.quantumhue_jar.resolve(strict=True)
     guideqt_dir: Path | None = None
     if args.guideqt_dir is not None:
         guideqt_dir = args.guideqt_dir.resolve(strict=True)
