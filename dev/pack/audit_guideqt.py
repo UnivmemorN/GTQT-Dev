@@ -59,10 +59,10 @@ PHASE25_ANTI_DRIFT_TOKENS: dict[str, tuple[str, ...]] = {
         "1,941 K", "1,500 tick", "1,400 K", "17 Pa", "1,132 K", "180 Pa", "353 K", "7.5 HU/t", "15.0 HU/t", "20,000 Pa/tick",
         "gtqtcore:process_window", "gtqtcore:tungsten_steel_gear",
     ),
-    "gtqt/exchange": ("573–2200 K", "20%", "2 HU", "1 EU", "1 L", "64,000 L", "预付有限冷量账本", "5 tick"),
+    "gtqt/exchange": ("573–2200 K", "20%", "2 HU", "1 EU", "1 L", "2 EU", "12%", "64,000 L", "预付有限冷量账本", "5 tick"),
     "gtqt/refrigeration": (
         "25", "200 L", "80 EU", "180 HU", "363 K", "13.9 L/t", "100 L/t",
-        "12,000 EU", "11520", "480 EU", "500 L/t", "2,000 L/t", "3,600 HU/t",
+        "12,000 EU", "10560", "1,440 EU", "12%", "1,200 L", "500 L/t", "2,000 L/t", "3,600 HU/t",
         "64,000 L", "1,080 HU/t", "2,160 HU/t", "4,320 HU/t",
         "77 K", "4.2 K", "780 HU", "1,920 EU", "2,720 HU", "250 L 液氮", "500 L 液氦", "160 tick",
         "848", "20 L/t", "GTQTCore_ThermalRelays.dat", "Settling", "Reclaim", "生产预算",
