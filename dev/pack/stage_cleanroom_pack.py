@@ -914,6 +914,8 @@ def parse_args(argv=None):
     parser.add_argument("--packcompat-jar", type=Path, help="override gtqtpackcompat-1.0.0.jar path")
     parser.add_argument("--structurelib-jar", type=Path, help="override structurelib-1.0.0.jar path")
     parser.add_argument("--quantumhue-jar", type=Path, help="override quantumhue-1.1.2.jar path")
+    parser.add_argument("--gtqtgalaxy-jar", type=Path, help="override gtqtgalaxy-1.9.0.jar path")
+    parser.add_argument("--satismc-jar", type=Path, help="override satismc-1.0.0.jar path")
     parser.add_argument("--guideqt-dir", type=Path, help="override overrides/config/guideQT directory (client-only)")
     parser.add_argument("--default-quests", type=Path, help="override overrides/config/betterquesting/DefaultQuests.json path")
     return parser.parse_args(argv)
@@ -940,6 +942,10 @@ def main(argv=None) -> None:
         replace_jars["structurelib-1.0.0.jar"] = args.structurelib_jar.resolve(strict=True)
     if args.quantumhue_jar is not None:
         replace_jars["quantumhue-1.1.2.jar"] = args.quantumhue_jar.resolve(strict=True)
+    if args.gtqtgalaxy_jar is not None:
+        replace_jars["gtqtgalaxy-1.9.0.jar"] = args.gtqtgalaxy_jar.resolve(strict=True)
+    if args.satismc_jar is not None:
+        replace_jars["satismc-1.0.0.jar"] = args.satismc_jar.resolve(strict=True)
     guideqt_dir: Path | None = None
     if args.guideqt_dir is not None:
         guideqt_dir = args.guideqt_dir.resolve(strict=True)
