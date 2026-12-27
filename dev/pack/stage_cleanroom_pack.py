@@ -283,6 +283,7 @@ ADD_JARS = {
     "mwstorage-1.0.0.jar": DEV / "work/storage-mods/artifacts/mwstorage-1.0.0.jar",
     "functionalstoragelegacy-1.1.3-ae2s.jar": DEV / "work/storage-mods/artifacts/functionalstoragelegacy-1.1.3-ae2s.jar",
     "gtqtpackcompat-1.0.0.jar": Path(r"D:\GTQT-PackCompat-1.12.2\build\libs\gtqtpackcompat-1.0.0.jar"),
+    "farmers-delight-legacy-1517486-10112902.jar": DEV / "work/step3-cleanroom-fullpack/downloads/farmers-delight-legacy-1517486-10112902.jar",
 }
 
 ADD_CLIENT_ONLY_JARS = {
@@ -298,6 +299,7 @@ PINNED_DOWNLOAD_SHA256 = {
     "Nothirium-1.12.2-0.4.9-beta.jar": "a86e5aa4fd09b6fd782da9d797ca9e4ab32de4453cf762e1aa3212dfb9e27d12",
     "RenderLib-1.12.2-1.4.5.jar": "eeca6dc4ef5acf3069e4b8747e4dbfa253323cc44cd90c8ddb6d70587fe0d35f",
     "naughthirium-3.0.0.jar": "519432c7710510b30e33f11555187295b19ecfe0a50c47d43d952c849dee7128",
+    "farmers-delight-legacy-1517486-10112902.jar": "a19667bafa92a66cda42e8d5b54ad351df225c1ab1262fa0f3cc3682689ff9cb",
 }
 
 RETIRED_MOD_JARS = {
@@ -324,6 +326,7 @@ REQUIRED_STAGED_MODS = (
     "satismc-1.0.0.jar",
     "structurelib-1.0.0.jar",
     "bogosorter-1.6.4.jar",
+    "farmers-delight-legacy-1517486-10112902.jar",
 )
 
 REQUIRED_STAGED_MOD_PATTERNS = (
