@@ -129,7 +129,9 @@ class PackPathSafetyTest(unittest.TestCase):
             {"building": ("B:meEmptying=true", "I:mk3BlocksPerPlace=256")},
         )
         self.assertIn("config/AppliedEnergistics2", stg.OMIT_REL_PATHS)
+        self.assertIn("config/futuremc", stg.OMIT_REL_PATHS)
         self.assertIn("applygray-*.jar", stg.REQUIRED_STAGED_MOD_PATTERNS)
+        stg.verify_config_lines(dst / "config/fugue.cfg", ('B:"Enable TickCentral Patch"=false',))
 
 
 if __name__ == "__main__":

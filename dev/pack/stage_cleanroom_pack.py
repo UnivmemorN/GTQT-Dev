@@ -30,6 +30,7 @@ PACK_STELLAR_CORE_CFG = PACK_CONFIG_ROOT / "stellar_core.cfg"
 PACK_LOLIASM_CFG = PACK_CONFIG_ROOT / "loliasm.cfg"
 PACK_VINTAGEFIX_PROPS = PACK_CONFIG_ROOT / "vintagefix.properties"
 PACK_RTGC_CFG = PACK_CONFIG_ROOT / "RTGC/rtgc.cfg"
+PACK_FUGUE_CFG = PACK_CONFIG_ROOT / "fugue.cfg"
 PACK_GREGTECH_CFG = PACK_CONFIG_ROOT / "gregtech/gregtech.cfg"
 PACK_AE2_CFG = PACK_CONFIG_ROOT / "ae2.cfg"
 PACK_APPLYGRAY_ECO_CFG = PACK_CONFIG_ROOT / "applygray-eco.cfg"
@@ -43,6 +44,7 @@ SATISMC_BUILD_JAR = DEV / "work/satisfactory-mc/build/libs/satismc-1.0.0.jar"
 STRUCTURELIB_BUILD_JAR = DEV / "work/src-private/StructureLib/build/libs/structurelib-1.0.0.jar"
 AE2_SUPERGIANT_BUILD_JAR = DEV / "work/src-private/Applied-Energistics-2-Supergiant/build/libs/AppliedEnergistics2-Supergiant-0.0.0+e9e5d9bce.jar"
 APPLYGRAY_BUILD_JAR = DEV / "work/src-private/ApplyGray/build/libs/applygray-0.0.0+8374d13.jar"
+RTGC_BUILD_JAR = DEV / "work/t1c-rtgc/build/libs/rtgc-1.1.0.jar"
 OUT = DEV / "work/step3-cleanroom-fullpack/pack"
 STAGING_MARKER_FILE = ".gtqt-staged-pack.json"
 STAGING_MARKER_KIND = "gtqt-staged-cleanroom-pack"
@@ -67,6 +69,11 @@ PACK_CONFIG_SPECS = (
         PACK_RTGC_CFG,
         "config/RTGC/rtgc.cfg",
         ("B:worldTypeNotification=false",),
+    ),
+    (
+        PACK_FUGUE_CFG,
+        "config/fugue.cfg",
+        ('B:"Enable TickCentral Patch"=false',),
     ),
     (
         PACK_POLLUTION_CFG,
@@ -448,6 +455,7 @@ OMIT_REL_PATHS = {
     "config/farmers_future_delight/workstations/_example_workstations_simple.zs",
     "config/ftbquests",
     "config/fancymenu",
+    "config/futuremc",
     "config/gregtechfoodoption.cfg",
     "config/InGameInfo.xml",
     "config/InGameInfoXML.cfg",
@@ -986,6 +994,7 @@ def parse_args(argv=None):
     parser.add_argument("--satismc-jar", type=Path, help="override satismc-1.0.0.jar path")
     parser.add_argument("--ae2-supergiant-jar", type=Path, help="override AppliedEnergistics2-Supergiant-*.jar path")
     parser.add_argument("--applygray-jar", type=Path, help="override applygray-*.jar path (staged to both server and client)")
+    parser.add_argument("--rtgc-jar", type=Path, help="override rtgc-*.jar path (staged to both server and client)")
     parser.add_argument("--guideqt-dir", type=Path, help="override overrides/config/guideQT directory (client-only)")
     parser.add_argument("--default-quests", type=Path, help="override overrides/config/betterquesting/DefaultQuests.json path")
     return parser.parse_args(argv)
@@ -1025,6 +1034,9 @@ def main(argv=None) -> None:
     ag_jar = (args.applygray_jar if args.applygray_jar is not None else APPLYGRAY_BUILD_JAR).resolve(strict=True)
     remove_patterns.append("applygray-*.jar")
     add_jars[ag_jar.name] = ag_jar
+    rtgc_jar = (args.rtgc_jar if args.rtgc_jar is not None else RTGC_BUILD_JAR).resolve(strict=True)
+    remove_patterns.append("rtgc-*.jar")
+    add_jars[rtgc_jar.name] = rtgc_jar
     guideqt_dir: Path | None = None
     if args.guideqt_dir is not None:
         guideqt_dir = args.guideqt_dir.resolve(strict=True)
