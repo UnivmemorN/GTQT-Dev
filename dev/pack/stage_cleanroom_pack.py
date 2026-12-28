@@ -30,6 +30,7 @@ PACK_STELLAR_CORE_CFG = PACK_CONFIG_ROOT / "stellar_core.cfg"
 PACK_LOLIASM_CFG = PACK_CONFIG_ROOT / "loliasm.cfg"
 PACK_VINTAGEFIX_PROPS = PACK_CONFIG_ROOT / "vintagefix.properties"
 PACK_RTGC_CFG = PACK_CONFIG_ROOT / "RTGC/rtgc.cfg"
+PACK_GREGTECH_CFG = PACK_CONFIG_ROOT / "gregtech/gregtech.cfg"
 PACK_DEFAULT_QUESTS = PACK_CONFIG_ROOT / "betterquesting/DefaultQuests.json"
 WORLD_SETTINGS_REL = Path("defaultworldgenerator-port/worldsettings.data")
 DEFAULT_QUESTS_REL = Path("betterquesting/DefaultQuests.json")
@@ -37,6 +38,7 @@ GREGTECH_BUILD_JAR = DEV / "work/circuit-name-gt/GregTech/build/libs/gregtech-me
 GREGTECH_GTQT19_MIRROR_JAR = DEV / "work/gtqt19/server/mods/gregtech-meowmel-1.12.2-2.0.0.jar"
 SATISMC_BUILD_JAR = DEV / "work/satisfactory-mc/build/libs/satismc-1.0.0.jar"
 STRUCTURELIB_BUILD_JAR = DEV / "work/src-private/StructureLib/build/libs/structurelib-1.0.0.jar"
+AE2_SUPERGIANT_BUILD_JAR = DEV / "work/src-private/Applied-Energistics-2-Supergiant/build/libs/AppliedEnergistics2-Supergiant-0.0.0+e9e5d9bce.jar"
 OUT = DEV / "work/step3-cleanroom-fullpack/pack"
 STAGING_MARKER_FILE = ".gtqt-staged-pack.json"
 STAGING_MARKER_KIND = "gtqt-staged-cleanroom-pack"
@@ -139,6 +141,13 @@ PACK_CONFIG_SPECS = (
             "mixin.model_optimizations.location_canon=true",
             "mixin.model_optimizations.dedup_baked_quad=true",
             "mixin.textures=true",
+        ),
+    ),
+    (
+        PACK_GREGTECH_CFG,
+        "config/gregtech/gregtech.cfg",
+        (
+            "B:showPostUhvContent=false",
         ),
     ),
 )
@@ -313,6 +322,7 @@ RETIRED_MOD_JARS = {
 REQUIRED_STAGED_MODS = (
     "jei-4.35.1.jar",
     "modularui-3.1.6.jar",
+    "groovyscript-1.5.0.jar",
     "MoreFurnaces-Nomifactory-Edition-1.12.2-1.11.0.jar",
     "galaxy-space-addon-for-galacticraft-238770-7005609.jar",
     "galacticraft-legacy-564236-6364107.jar",
@@ -818,6 +828,7 @@ def stage_side(
     add_jars: dict[str, Path] | None = None,
     guideqt_dir: Path | None = None,
     default_quests: Path | None = None,
+    remove_patterns: tuple[str, ...] = (),
 ) -> dict:
     src = BASE / side
     dst = out_root / side
@@ -856,7 +867,7 @@ def stage_side(
 
     omitted = set(REMOVE_BOTH) | (REMOVE_SERVER_ONLY if side == "server" else REMOVE_CLIENT_ONLY)
     for jar in sorted((src / "mods").glob("*.jar")):
-        if jar.name in omitted:
+        if jar.name in omitted or any(fnmatchcase(jar.name, pat) for pat in remove_patterns):
             continue
         dst_name = CANONICAL_MOD_NAMES.get(jar.name, jar.name)
         shutil.copyfile(jar, dst / "mods" / dst_name)
@@ -916,6 +927,8 @@ def parse_args(argv=None):
     parser.add_argument("--quantumhue-jar", type=Path, help="override quantumhue-1.1.2.jar path")
     parser.add_argument("--gtqtgalaxy-jar", type=Path, help="override gtqtgalaxy-1.9.0.jar path")
     parser.add_argument("--satismc-jar", type=Path, help="override satismc-1.0.0.jar path")
+    parser.add_argument("--ae2-supergiant-jar", type=Path, help="override AppliedEnergistics2-Supergiant-*.jar path")
+    parser.add_argument("--applygray-jar", type=Path, help="add ApplyGray JAR path to both server and client")
     parser.add_argument("--guideqt-dir", type=Path, help="override overrides/config/guideQT directory (client-only)")
     parser.add_argument("--default-quests", type=Path, help="override overrides/config/betterquesting/DefaultQuests.json path")
     return parser.parse_args(argv)
@@ -926,6 +939,7 @@ def main(argv=None) -> None:
     out_dir = validate_stage_out_dir(args.out)
     replace_jars = dict(REPLACE_JARS)
     add_jars = dict(ADD_JARS)
+    remove_patterns: list[str] = []
     if args.gregtech_jar is not None:
         replace_jars["gregtech-meowmel-1.12.2-2.0.0.jar"] = args.gregtech_jar.resolve(strict=True)
     else:
@@ -946,6 +960,14 @@ def main(argv=None) -> None:
         replace_jars["gtqtgalaxy-1.9.0.jar"] = args.gtqtgalaxy_jar.resolve(strict=True)
     if args.satismc_jar is not None:
         replace_jars["satismc-1.0.0.jar"] = args.satismc_jar.resolve(strict=True)
+    if args.ae2_supergiant_jar is not None:
+        ae2_jar = args.ae2_supergiant_jar.resolve(strict=True)
+        remove_patterns.append("AppliedEnergistics2-Supergiant-*.jar")
+        add_jars[ae2_jar.name] = ae2_jar
+    if args.applygray_jar is not None:
+        ag_jar = args.applygray_jar.resolve(strict=True)
+        remove_patterns.append("applygray-*.jar")
+        add_jars[ag_jar.name] = ag_jar
     guideqt_dir: Path | None = None
     if args.guideqt_dir is not None:
         guideqt_dir = args.guideqt_dir.resolve(strict=True)
@@ -984,6 +1006,7 @@ def main(argv=None) -> None:
             add_jars=add_jars,
             guideqt_dir=guideqt_dir,
             default_quests=default_quests,
+            remove_patterns=tuple(remove_patterns),
         )
         for side in ("server", "client")
     }
