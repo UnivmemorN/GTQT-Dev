@@ -105,6 +105,32 @@ class PackPathSafetyTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             stg.sync_pack_configs(dst, default_quests=empty_quests)
 
+    def test_sync_pack_configs_stages_ae2_and_applygray_configs_and_omits_legacy_ae2(self) -> None:
+        dst = Path(self._tmp.name) / "staged-ae2"
+        dst.mkdir(parents=True)
+        override_quests = Path(self._tmp.name) / "DefaultQuests.json"
+        override_quests.write_text('{"questDatabase:9":{}}\n', encoding="utf-8")
+
+        stg.sync_pack_configs(dst, default_quests=override_quests)
+        stg.verify_forge_config_sections(
+            dst / "config/ae2.cfg",
+            {
+                "client": ("S:powerUnit=EU",),
+                "terminals": ("S:terminalStyle=TALL",),
+                "general": ("S:channels=DEFAULT",),
+            },
+        )
+        stg.verify_forge_config_sections(
+            dst / "config/applygray-eco.cfg",
+            {"general": ("B:takeOverAeCraftingCpus=false",)},
+        )
+        stg.verify_forge_config_sections(
+            dst / "config/applygray/matter-manipulator.cfg",
+            {"building": ("B:meEmptying=true", "I:mk3BlocksPerPlace=256")},
+        )
+        self.assertIn("config/AppliedEnergistics2", stg.OMIT_REL_PATHS)
+        self.assertIn("applygray-*.jar", stg.REQUIRED_STAGED_MOD_PATTERNS)
+
 
 if __name__ == "__main__":
     unittest.main()

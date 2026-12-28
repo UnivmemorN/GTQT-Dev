@@ -41,6 +41,7 @@ public final class VirtualCircuitCardProbe {
     private int stageTicks;
     private int guiOpenTicks;
     private boolean heiOpened;
+    private boolean guideOpened;
     private Object shot2Pos;
     private Object closingNetwork;
     private int closedTicks;
@@ -210,6 +211,11 @@ public final class VirtualCircuitCardProbe {
         Object restored = ctpCls.getMethod("read", Class.forName("net.minecraft.nbt.NBTTagCompound")).invoke(null, nbt);
         if (!virtual.equals(restored)) {
             throw new IllegalStateException("CraftingTaskPatterns round-trip mismatch: " + restored);
+        }
+        boolean takeOverCpu = Class.forName("applygray.common.metatileentities.multiblock.eco.EcoConfig")
+                .getField("takeOverAeCraftingCpus").getBoolean(null);
+        if (takeOverCpu) {
+            throw new IllegalStateException("Expected applygray-eco.cfg takeOverAeCraftingCpus=false");
         }
 
         LOGGER.info("GTQT_VCC_PREFLIGHT_OK mods=5/5 mixins=ok cardRecipes=" + cardRecipeCount
@@ -637,7 +643,7 @@ public final class VirtualCircuitCardProbe {
                 return;
             }
             if (world == null || player == null) {
-                if (clientStage >= 3) handleDisconnect(mcCls, mc, screen, world);
+                if (clientStage >= 4) handleDisconnect(mcCls, mc, screen, world);
                 return;
             }
             if (!joinLogged) {
@@ -705,6 +711,31 @@ public final class VirtualCircuitCardProbe {
                 saveScreenFramebuffer(mcCls, mc, "GTQT_VCC", new File(shotDir, "03_vcc_hei_circuit_card_recipe.png"));
                 closeGui(mc);
                 clientStage = 3;
+                stageTicks = 0;
+                guiOpenTicks = 0;
+                return;
+            }
+
+            if (clientStage == 3) {
+                if (!guideOpened) {
+                    if (screen != null && stageTicks < 15) return;
+                    verifyGuideQtAndAe2Config();
+                    Class.forName("meowmel.guideqt.GuideQT").getMethod("open", String.class)
+                            .invoke(null, "gtqt/virtual_circuit");
+                    guideOpened = true;
+                    guiOpenTicks = 0;
+                    stageTicks = 0;
+                    return;
+                }
+                if (screen == null || !screen.getClass().getName().contains("GuideScreen")) {
+                    guiOpenTicks = 0;
+                    if (stageTicks > 200) throw new IllegalStateException("Timeout waiting for GuideQT virtual_circuit screen");
+                    return;
+                }
+                if (++guiOpenTicks < 20) return;
+                saveScreenFramebuffer(mcCls, mc, "GTQT_VCC", new File(shotDir, "04_vcc_guideqt_virtual_circuit.png"));
+                closeGui(mc);
+                clientStage = 4;
                 Object conn = mcCls.getMethod("func_147114_u").invoke(mc);
                 closingNetwork = conn == null ? null : conn.getClass().getMethod("func_147298_b").invoke(conn);
                 Class.forName("net.minecraft.world.World").getMethod("func_72882_A").invoke(world);
@@ -734,6 +765,39 @@ public final class VirtualCircuitCardProbe {
         Object focus = regIf.getMethod("createFocus", modeCls, Object.class)
                 .invoke(recipeReg, outputMode, newItemStack(cardItem, 1, 0));
         guiIf.getMethod("show", Class.forName("mezz.jei.api.recipe.IFocus")).invoke(recipesGui, focus);
+    }
+
+    private static void verifyGuideQtAndAe2Config() throws Exception {
+        Class<?> aeCfgCls = Class.forName("ae2.core.AEConfig");
+        Object aeCfg = aeCfgCls.getMethod("instance").invoke(null);
+        String powerUnit = ((Enum<?>) aeCfgCls.getMethod("getSelectedEnergyUnit").invoke(aeCfg)).name();
+        String termStyle = ((Enum<?>) aeCfgCls.getMethod("getTerminalStyle").invoke(aeCfg)).name();
+        if (!"EU".equals(powerUnit) || !"TALL".equals(termStyle)) {
+            throw new IllegalStateException("Unexpected ae2.cfg runtime values: powerUnit=" + powerUnit
+                    + " terminalStyle=" + termStyle);
+        }
+        boolean takeOverCpu = Class.forName("applygray.common.metatileentities.multiblock.eco.EcoConfig")
+                .getField("takeOverAeCraftingCpus").getBoolean(null);
+        if (takeOverCpu) {
+            throw new IllegalStateException("Expected client applygray-eco.cfg takeOverAeCraftingCpus=false");
+        }
+        File guideDir = (File) Class.forName("meowmel.guideqt.GuideQTConfig").getMethod("guideDir").invoke(null);
+        File[] pages = new File(guideDir, "pages/gtqt").listFiles((d, n) -> n.endsWith(".md"));
+        int pageCount = pages == null ? 0 : pages.length;
+        if (pageCount != 9) {
+            throw new IllegalStateException("Expected 9 GuideQT pages under pages/gtqt, found " + pageCount);
+        }
+        Object book = Class.forName("meowmel.guideqt.GuideQT").getMethod("reload").invoke(null);
+        List<?> warnings = (List<?>) Class.forName("meowmel.guideqt.content.GuideLoader")
+                .getMethod("validate", book.getClass()).invoke(null, book);
+        if (!warnings.isEmpty()) {
+            throw new IllegalStateException("GuideLoader.validate returned warnings: " + warnings);
+        }
+        if (book.getClass().getMethod("page", String.class).invoke(book, "gtqt/virtual_circuit") == null) {
+            throw new IllegalStateException("GuideBook missing gtqt/virtual_circuit");
+        }
+        LOGGER.info("GTQT_VCC_GUIDEQT_AND_CONFIG_OK pages=" + pageCount + " warnings=0 powerUnit="
+                + powerUnit + " terminalStyle=" + termStyle + " takeOverCpu=" + takeOverCpu);
     }
 
     private static void installCardAndPatterns(Object logic, Object cardStack, Object... patterns) throws Exception {

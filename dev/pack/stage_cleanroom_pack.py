@@ -31,6 +31,9 @@ PACK_LOLIASM_CFG = PACK_CONFIG_ROOT / "loliasm.cfg"
 PACK_VINTAGEFIX_PROPS = PACK_CONFIG_ROOT / "vintagefix.properties"
 PACK_RTGC_CFG = PACK_CONFIG_ROOT / "RTGC/rtgc.cfg"
 PACK_GREGTECH_CFG = PACK_CONFIG_ROOT / "gregtech/gregtech.cfg"
+PACK_AE2_CFG = PACK_CONFIG_ROOT / "ae2.cfg"
+PACK_APPLYGRAY_ECO_CFG = PACK_CONFIG_ROOT / "applygray-eco.cfg"
+PACK_APPLYGRAY_MM_CFG = PACK_CONFIG_ROOT / "applygray/matter-manipulator.cfg"
 PACK_DEFAULT_QUESTS = PACK_CONFIG_ROOT / "betterquesting/DefaultQuests.json"
 WORLD_SETTINGS_REL = Path("defaultworldgenerator-port/worldsettings.data")
 DEFAULT_QUESTS_REL = Path("betterquesting/DefaultQuests.json")
@@ -39,6 +42,7 @@ GREGTECH_GTQT19_MIRROR_JAR = DEV / "work/gtqt19/server/mods/gregtech-meowmel-1.1
 SATISMC_BUILD_JAR = DEV / "work/satisfactory-mc/build/libs/satismc-1.0.0.jar"
 STRUCTURELIB_BUILD_JAR = DEV / "work/src-private/StructureLib/build/libs/structurelib-1.0.0.jar"
 AE2_SUPERGIANT_BUILD_JAR = DEV / "work/src-private/Applied-Energistics-2-Supergiant/build/libs/AppliedEnergistics2-Supergiant-0.0.0+e9e5d9bce.jar"
+APPLYGRAY_BUILD_JAR = DEV / "work/src-private/ApplyGray/build/libs/applygray-0.0.0+8374d13.jar"
 OUT = DEV / "work/step3-cleanroom-fullpack/pack"
 STAGING_MARKER_FILE = ".gtqt-staged-pack.json"
 STAGING_MARKER_KIND = "gtqt-staged-cleanroom-pack"
@@ -150,6 +154,30 @@ PACK_CONFIG_SPECS = (
             "B:showPostUhvContent=false",
         ),
     ),
+    (
+        PACK_AE2_CFG,
+        "config/ae2.cfg",
+        (
+            "S:powerUnit=EU",
+            "S:terminalStyle=TALL",
+            "S:channels=DEFAULT",
+        ),
+    ),
+    (
+        PACK_APPLYGRAY_ECO_CFG,
+        "config/applygray-eco.cfg",
+        (
+            "B:takeOverAeCraftingCpus=false",
+        ),
+    ),
+    (
+        PACK_APPLYGRAY_MM_CFG,
+        "config/applygray/matter-manipulator.cfg",
+        (
+            "B:meEmptying=true",
+            "I:mk3BlocksPerPlace=256",
+        ),
+    ),
 )
 
 PACK_CONFIG_SECTION_SPECS = (
@@ -191,6 +219,33 @@ PACK_CONFIG_SECTION_SPECS = (
             "general.warpeventswitch": (
                 "D:fluxThreshold=32.0",
                 "D:fluxWarpRate=0.005",
+            ),
+        },
+    ),
+    (
+        PACK_AE2_CFG,
+        "config/ae2.cfg",
+        {
+            "client": ("S:powerUnit=EU",),
+            "terminals": ("S:terminalStyle=TALL",),
+            "general": ("S:channels=DEFAULT",),
+            "worldgen": ("B:spawnPressesInMeteoritesEnabled=true",),
+        },
+    ),
+    (
+        PACK_APPLYGRAY_ECO_CFG,
+        "config/applygray-eco.cfg",
+        {
+            "general": ("B:takeOverAeCraftingCpus=false",),
+        },
+    ),
+    (
+        PACK_APPLYGRAY_MM_CFG,
+        "config/applygray/matter-manipulator.cfg",
+        {
+            "building": (
+                "B:meEmptying=true",
+                "I:mk3BlocksPerPlace=256",
             ),
         },
     ),
@@ -341,6 +396,7 @@ REQUIRED_STAGED_MODS = (
 
 REQUIRED_STAGED_MOD_PATTERNS = (
     "AppliedEnergistics2-Supergiant-*.jar",
+    "applygray-*.jar",
     "satismc-*.jar",
 )
 
@@ -385,6 +441,7 @@ FORBIDDEN_RENDERER_MODIDS = {spec["modid"] for spec in CLIENT_ONLY_RENDERER_SPEC
 FORBIDDEN_RENDERER_SHA256 = {spec["sha256"]: spec["filename"] for spec in CLIENT_ONLY_RENDERER_SPECS}
 
 OMIT_REL_PATHS = {
+    "config/AppliedEnergistics2",
     "config/enderio",
     "config/endercore",
     "config/farmers_future_delight/workstations/_example_workstations.zs",
@@ -928,7 +985,7 @@ def parse_args(argv=None):
     parser.add_argument("--gtqtgalaxy-jar", type=Path, help="override gtqtgalaxy-1.9.0.jar path")
     parser.add_argument("--satismc-jar", type=Path, help="override satismc-1.0.0.jar path")
     parser.add_argument("--ae2-supergiant-jar", type=Path, help="override AppliedEnergistics2-Supergiant-*.jar path")
-    parser.add_argument("--applygray-jar", type=Path, help="add ApplyGray JAR path to both server and client")
+    parser.add_argument("--applygray-jar", type=Path, help="override applygray-*.jar path (staged to both server and client)")
     parser.add_argument("--guideqt-dir", type=Path, help="override overrides/config/guideQT directory (client-only)")
     parser.add_argument("--default-quests", type=Path, help="override overrides/config/betterquesting/DefaultQuests.json path")
     return parser.parse_args(argv)
@@ -960,14 +1017,14 @@ def main(argv=None) -> None:
         replace_jars["gtqtgalaxy-1.9.0.jar"] = args.gtqtgalaxy_jar.resolve(strict=True)
     if args.satismc_jar is not None:
         replace_jars["satismc-1.0.0.jar"] = args.satismc_jar.resolve(strict=True)
-    if args.ae2_supergiant_jar is not None:
-        ae2_jar = args.ae2_supergiant_jar.resolve(strict=True)
-        remove_patterns.append("AppliedEnergistics2-Supergiant-*.jar")
-        add_jars[ae2_jar.name] = ae2_jar
-    if args.applygray_jar is not None:
-        ag_jar = args.applygray_jar.resolve(strict=True)
-        remove_patterns.append("applygray-*.jar")
-        add_jars[ag_jar.name] = ag_jar
+    ae2_jar = (args.ae2_supergiant_jar if args.ae2_supergiant_jar is not None else AE2_SUPERGIANT_BUILD_JAR).resolve(
+        strict=True
+    )
+    remove_patterns.append("AppliedEnergistics2-Supergiant-*.jar")
+    add_jars[ae2_jar.name] = ae2_jar
+    ag_jar = (args.applygray_jar if args.applygray_jar is not None else APPLYGRAY_BUILD_JAR).resolve(strict=True)
+    remove_patterns.append("applygray-*.jar")
+    add_jars[ag_jar.name] = ag_jar
     guideqt_dir: Path | None = None
     if args.guideqt_dir is not None:
         guideqt_dir = args.guideqt_dir.resolve(strict=True)

@@ -32,6 +32,8 @@ CONFIG = runner.L3ProbeConfig(
         "GTQT_VCC_SCREENSHOT_OK file=01_vcc_me_pattern_provider_buffers_gui.png ",
         "GTQT_VCC_SCREENSHOT_OK file=02_vcc_wiremill_virtual_circuit_gui.png ",
         "GTQT_VCC_SCREENSHOT_OK file=03_vcc_hei_circuit_card_recipe.png ",
+        "GTQT_VCC_GUIDEQT_AND_CONFIG_OK pages=9 warnings=0 powerUnit=EU terminalStyle=TALL takeOverCpu=false",
+        "GTQT_VCC_SCREENSHOT_OK file=04_vcc_guideqt_virtual_circuit.png ",
         "GTQT_PACK_CLIENT_CHANNEL_CLOSED ticks=20",
         "GTQT_PACK_CLIENT_EXIT_OK unloadedWorld=true menuTicks=5",
     ),
@@ -39,6 +41,7 @@ CONFIG = runner.L3ProbeConfig(
         "01_vcc_me_pattern_provider_buffers_gui.png",
         "02_vcc_wiremill_virtual_circuit_gui.png",
         "03_vcc_hei_circuit_card_recipe.png",
+        "04_vcc_guideqt_virtual_circuit.png",
     ),
     server_fatal_markers=(
         "GTQT_VCC_PREFLIGHT_FAILED",
@@ -70,6 +73,11 @@ CONFIG = runner.L3ProbeConfig(
             "getAvailablePatterns", "pushPattern", "getMaxPatternPushMultiplier", "getUpgrades", "getPatternInv", "updatePatterns", "mainNode",
         ),
         "ae2.api.crafting.CraftingTaskPatterns": ("write", "read"),
+        "ae2.core.AEConfig": ("instance", "getSelectedEnergyUnit", "getTerminalStyle"),
+        "applygray.common.metatileentities.multiblock.eco.EcoConfig": ("takeOverAeCraftingCpus",),
+        "meowmel.guideqt.GuideQT": ("reload", "open"),
+        "meowmel.guideqt.GuideQTConfig": ("guideDir",),
+        "meowmel.guideqt.content.GuideLoader": ("validate",),
     },
     srg_symbols=(
         "func_71410_x",

@@ -100,6 +100,18 @@ class GuideQTAuditTest(unittest.TestCase):
         self.assertIn("unknown parameter", joined)
         self.assertIn("invalid height", joined)
 
+    def test_anti_drift_requires_virtual_circuit_page_and_tokens(self) -> None:
+        self._write("pages/gtqt/index.md", "---\ntitle: GTQT 热力与气压指南\nposition: 5\n---\n/guideqt validate /thermalsim\n")
+        self._write(
+            "pages/gtqt/virtual_circuit.md",
+            "---\ntitle: AE2 虚拟电路卡与 ME 样板总成\nparent: gtqt\nposition: 80\n---\napplygray:circuit_card\n",
+        )
+        rep = ag.validate_guideqt_dir(self.root, check_anti_drift=True)
+        self.assertFalse(rep["passed"])
+        joined = "\n".join(rep["errors"])
+        self.assertIn("gtqt/virtual_circuit", joined)
+        self.assertIn("MetaTileEntityMEPatternProvider", joined)
+
 
 if __name__ == "__main__":
     unittest.main()

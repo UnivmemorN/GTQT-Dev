@@ -80,6 +80,28 @@ PHASE25_ANTI_DRIFT_TOKENS: dict[str, tuple[str, ...]] = {
         "vacuum_dead_volume", "backpressure_surge", "wall_envelope_breach", "storage_pingpong",
         "/thermalsim lab", "PIPE_TEMP_MISMATCH", "EXCESS_DEAD_VOLUME", "ChamberSafety",
     ),
+    "gtqt/virtual_circuit": (
+        "applygray:circuit_card",
+        "1,920 EU/t",
+        "200 tick",
+        "ae2:advanced_card",
+        "ae2:calculation_processor",
+        "72 mB 焊锡",
+        "144 mB 锡",
+        "36 mB 高级焊接合金",
+        "0–32",
+        "NO_CONFIG",
+        "CUSTOM_ITEM_CONFIG",
+        "MoldItemBus",
+        "previousRecipe",
+        "hasMultipleFormedControllers",
+        "MetaTileEntityMEPatternProvider",
+        "PatternBuffer",
+        "Smart Copy",
+        "扇板",
+        "末影物品连接覆盖板",
+        "物品销毁覆盖板",
+    ),
 }
 
 
