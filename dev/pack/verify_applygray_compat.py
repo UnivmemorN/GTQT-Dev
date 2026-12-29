@@ -21,12 +21,13 @@ CONFIG = runner.L3ProbeConfig(
     default_rig=DEV / "work/tp-applygray-l3/rig",
     default_results=DEV / "work/tp-applygray-l3/verification",
     expected_server_markers=(
-        "GTQT_APPLYGRAY_COMPAT_PREFLIGHT_OK mods=applygray+ae2 mixins=4/4 mtes=5/5 profile=ok",
+        "GTQT_APPLYGRAY_COMPAT_PREFLIGHT_OK mods=applygray+ae2 mixins=4/4 mtes=5/5 profile=ok visibilityClass=absent",
         "GTQT_APPLYGRAY_COMPAT_RIG_OK dualHatchCap=true patternProvider=hv",
     ),
     expected_client_markers=(
         "GTQT_PACK_CLIENT_OK phase=applygray_compat user=" + USER,
-        "GTQT_APPLYGRAY_COMPAT_CLIENT_PREFLIGHT_OK packCompatSplit=ok ",
+        "GTQT_APPLYGRAY_COMPAT_CLIENT_PREFLIGHT_OK packCompatSplit=ok visibilityClass=absent "
+        "quantumUnits=T1..T9 providers=UHV..OpV ecoT5=vis visibleHeiItems=",
         "GTQT_APPLYGRAY_COMPAT_SCREENSHOT_OK file=01_applygray_me_dual_input_hatch_gui.png ",
         "GTQT_APPLYGRAY_COMPAT_SCREENSHOT_OK file=02_applygray_me_pattern_provider_gui.png ",
         "GTQT_APPLYGRAY_COMPAT_SCREENSHOT_OK file=03_hei_applygray_eco_computer_recipe.png ",
@@ -51,7 +52,7 @@ CONFIG = runner.L3ProbeConfig(
     preflight_failed_marker="GTQT_APPLYGRAY_COMPAT_PREFLIGHT_FAILED",
     mod_symbols={
         "applygray.api.mui.sync.ApplyGrayPagedWidgetSyncHandler": ("onPageChange",),
-        "applygray.client.PostUhvQuantumStorageVisibility": ("register",),
+        "applygray.common.ApplyGrayMetaTileEntities": ("ME_PATTERN_PROVIDER", "ECO_COMPUTER", "ECO_MEMORY"),
         "applygray.integration.ae2.recipe.MachineCapabilityProfile": ("capture",),
         "meowmel.gtqtpackcompat.mixins.PackCompatLateMixinLoader": ("shouldMixinConfigQueue",),
     },
@@ -89,7 +90,8 @@ CONFIG = runner.L3ProbeConfig(
         "func_180501_a",
     ),
     feature_token_re=re.compile(
-        r"(?:PostUhvQuantumStorageVisibility|PackCompatLateMixinLoader|MixinGregTechGuiScreen|AccessorExecutingCraftingJob|ApplyGrayPagedWidgetSyncHandler|ApplyGrayGuiTextures|AESyncHandler)",
+        r"(?:quantum_storage_unit|me_pattern_provider|ApplyGrayMetaTileEntities|PackCompatLateMixinLoader|"
+        r"MixinGregTechGuiScreen|AccessorExecutingCraftingJob|ApplyGrayPagedWidgetSyncHandler|ApplyGrayGuiTextures|AESyncHandler)",
     ),
 )
 

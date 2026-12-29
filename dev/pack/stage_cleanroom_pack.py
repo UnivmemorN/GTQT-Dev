@@ -43,7 +43,7 @@ GREGTECH_GTQT19_MIRROR_JAR = DEV / "work/gtqt19/server/mods/gregtech-meowmel-1.1
 SATISMC_BUILD_JAR = DEV / "work/satisfactory-mc/build/libs/satismc-1.0.0.jar"
 STRUCTURELIB_BUILD_JAR = DEV / "work/src-private/StructureLib/build/libs/structurelib-1.0.0.jar"
 AE2_SUPERGIANT_BUILD_JAR = DEV / "work/src-private/Applied-Energistics-2-Supergiant/build/libs/AppliedEnergistics2-Supergiant-0.0.0+e9e5d9bce.jar"
-APPLYGRAY_BUILD_JAR = DEV / "work/src-private/ApplyGray/build/libs/applygray-0.0.0+8374d13.jar"
+APPLYGRAY_BUILD_JAR = DEV / "work/src-private/ApplyGray/build/libs/applygray-0.0.0+e5e1c39.jar"
 RTGC_BUILD_JAR = DEV / "work/t1c-rtgc/build/libs/rtgc-1.1.0.jar"
 OUT = DEV / "work/step3-cleanroom-fullpack/pack"
 STAGING_MARKER_FILE = ".gtqt-staged-pack.json"
@@ -157,9 +157,7 @@ PACK_CONFIG_SPECS = (
     (
         PACK_GREGTECH_CFG,
         "config/gregtech/gregtech.cfg",
-        (
-            "B:showPostUhvContent=false",
-        ),
+        (),
     ),
     (
         PACK_AE2_CFG,

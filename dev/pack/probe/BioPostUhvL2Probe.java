@@ -5,9 +5,9 @@ import java.io.File;
 import java.io.IOException;
 import java.lang.reflect.Method;
 import java.util.Collection;
-import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import javax.imageio.ImageIO;
 
@@ -29,7 +29,7 @@ public final class BioPostUhvL2Probe {
     private static final boolean ENABLED = Boolean.getBoolean("gtqt.bio_postuhv_l2.probe");
     private static final String[] SHOTS = {
             "01_guideqt_refrigeration_12pct.png",
-            "02_hei_circuit_chain_uhv_cap.png",
+            "02_hei_max_circuit_uses.png",
             "03_hei_multiblock_power_substation.png",
             "04_hei_mixer_algae_decoupled.png"
     };
@@ -72,7 +72,17 @@ public final class BioPostUhvL2Probe {
         }
     }
 
+    private static void assertPostUhvVisibilityAbsent() {
+        try {
+            Class.forName("gregtech.api.util.PostUhvVisibility", false, BioPostUhvL2Probe.class.getClassLoader());
+        } catch (ClassNotFoundException expected) {
+            return;
+        }
+        throw new IllegalStateException("Obsolete gregtech.api.util.PostUhvVisibility is still present");
+    }
+
     private void verifyServerPreflight() throws Exception {
+        assertPostUhvVisibilityAbsent();
         Class<?> rmCls = Class.forName("gregtech.api.recipes.RecipeMap");
         Collection<?> maps = (Collection<?>) rmCls.getMethod("getRecipeMaps").invoke(null);
         for (Object m : maps) {
@@ -134,7 +144,7 @@ public final class BioPostUhvL2Probe {
         }
 
         LOGGER.info("GTQT_BIO_POSTUHV_L2_PREFLIGHT_OK bioMaps=0 thermalIds=6348..6352 decoupledRecipes=ok l2EuPerL="
-                + euPerL + " coldLiters96=" + l96);
+                + euPerL + " coldLiters96=" + l96 + " visibilityClass=absent");
     }
 
     private static void assertMatId(Class<?> matsCls, String fieldName, int expected) throws Exception {
@@ -207,7 +217,7 @@ public final class BioPostUhvL2Probe {
                 return;
             }
             if (!clientPreflightDone) {
-                verifyClientPostUhvVisibility();
+                verifyClientHei();
                 clientPreflightDone = true;
             }
 
@@ -256,13 +266,9 @@ public final class BioPostUhvL2Probe {
         }
     }
 
-    private void verifyClientPostUhvVisibility() throws Exception {
-        Class<?> visCls = Class.forName("gregtech.api.util.PostUhvVisibility");
-        if (!(Boolean) visCls.getMethod("isPostUhvHidden").invoke(null)) {
-            throw new IllegalStateException("Expected PostUhvVisibility.isPostUhvHidden() == true by default");
-        }
+    private void verifyClientHei() throws Exception {
+        assertPostUhvVisibilityAbsent();
         Class<?> stackCls = Class.forName("net.minecraft.item.ItemStack");
-        Method isStackHidden = visCls.getMethod("isStackHidden", stackCls);
 
         Object jeiRuntime = Class.forName("gregtech.integration.jei.JustEnoughItemsModule")
                 .getField("jeiRuntime").get(null);
@@ -284,34 +290,41 @@ public final class BioPostUhvL2Probe {
         }
 
         Class<?> gtMtes = Class.forName("gregtech.common.metatileentities.MetaTileEntities");
-        assertVisible(visibleKeys, isStackHidden, mteStack(gtMtes.getField("CREATIVE_ENERGY").get(null)), "CREATIVE_ENERGY");
-        assertVisible(visibleKeys, isStackHidden, mteStack(gtMtes.getField("CREATIVE_CHEST").get(null)), "CREATIVE_CHEST");
-        assertVisible(visibleKeys, isStackHidden, mteStack(gtMtes.getField("CREATIVE_TANK").get(null)), "CREATIVE_TANK");
+        for (String name : new String[]{"CREATIVE_ENERGY", "CREATIVE_CHEST", "CREATIVE_TANK"}) {
+            assertVisible(visibleKeys, mteStack(gtMtes.getField(name).get(null)), name);
+        }
 
         Object[] hulls = (Object[]) gtMtes.getField("HULL").get(null);
-        assertVisible(visibleKeys, isStackHidden, mteStack(hulls[9]), "HULL[UHV]");
-        assertHidden(visibleKeys, isStackHidden, mteStack(hulls[10]), "HULL[UEV]");
-        assertHidden(visibleKeys, isStackHidden, mteStack(hulls[14]), "HULL[MAX]");
+        for (int tier = 9; tier <= 14; tier++) {
+            assertVisible(visibleKeys, mteStack(hulls[tier]), "HULL[" + tier + "]");
+        }
 
         Class<?> coreItems = Class.forName("meowmel.gtqtcore.common.items.GTQTMetaItems");
-        assertVisible(visibleKeys, isStackHidden, metaStack(coreItems, "SPINTRONIC_PROCESSOR_UHV"), "SPINTRONIC_PROCESSOR_UHV");
-        assertHidden(visibleKeys, isStackHidden, metaStack(coreItems, "GOOWARE_MAINFRAME_UEV"), "GOOWARE_MAINFRAME_UEV");
+        for (String name : new String[]{"SPINTRONIC_PROCESSOR_UHV", "GOOWARE_MAINFRAME_UEV",
+                "OPTICAL_MAINFRAME_UIV", "SPINTRONIC_MAINFRAME_UXV", "COSMIC_MAINFRAME_OpV"}) {
+            assertVisible(visibleKeys, metaStack(coreItems, name), name);
+        }
 
         Class<?> coreMtes = Class.forName("meowmel.gtqtcore.common.metatileentities.GTQTMetaTileEntities");
-        assertHidden(visibleKeys, isStackHidden, mteStack(coreMtes.getField("EXO_FOUNDRY").get(null)), "EXO_FOUNDRY");
-        assertHidden(visibleKeys, isStackHidden, mteStack(coreMtes.getField("NANOCHIP_ASSEMBLY_COMPLEX").get(null)), "NANOCHIP_ASSEMBLY_COMPLEX");
+        for (String name : new String[]{"EXO_FOUNDRY", "NANOCHIP_ASSEMBLY_COMPLEX", "GODFORGE_SMELTING_MODULE"}) {
+            assertVisible(visibleKeys, mteStack(coreMtes.getField(name).get(null)), name);
+        }
 
-        assertVisible(visibleKeys, isStackHidden, itemStack("drtech", "seed_bed", 7), "drtech:seed_bed@7");
-        assertHidden(visibleKeys, isStackHidden, itemStack("drtech", "seed_bed", 8), "drtech:seed_bed@8");
-        assertHidden(visibleKeys, isStackHidden, itemStack("pollution", "pollution_meta_item_1", 507), "pollution:causality_catalyst");
+        assertVisible(visibleKeys, itemStack("drtech", "seed_bed", 7), "drtech:seed_bed@7");
+        assertVisible(visibleKeys, itemStack("drtech", "seed_bed", 8), "drtech:seed_bed@8");
+        assertVisible(visibleKeys, itemStack("pollution", "pollution_meta_item_1", 507), "pollution:causality_catalyst");
 
         Class<?> tabsCls = Class.forName("meowmel.gtqtcore.common.creativetab.GTQTCreativeTabs");
         Method createIcon = Class.forName("net.minecraft.creativetab.CreativeTabs").getMethod("func_78016_d");
         Object circuitIcon = createIcon.invoke(tabsCls.getField("GTQTCore_CIRCUIT").get(null));
         Object spaceIcon = createIcon.invoke(tabsCls.getField("GTQTCore_SPACE").get(null));
-        if ((Boolean) isStackHidden.invoke(null, circuitIcon) || (Boolean) isStackHidden.invoke(null, spaceIcon)) {
-            throw new IllegalStateException("GTQTCreativeTabs icon still points to hidden post-UHV stack");
+        if (!stackKey(circuitIcon).equals(stackKey(metaStack(coreItems, "SUPRACAUSAL_MAINFRAME_MAX"))) ||
+                !stackKey(spaceIcon).equals(stackKey(metaStack(coreItems, "MINING_DRONE_MAX")))) {
+            throw new IllegalStateException("Expected MAX circuit and space icons, got "
+                    + stackKey(circuitIcon) + " and " + stackKey(spaceIcon));
         }
+        assertVisible(visibleKeys, circuitIcon, "SUPRACAUSAL_MAINFRAME_MAX");
+        assertVisible(visibleKeys, spaceIcon, "MINING_DRONE_MAX");
 
         Object recipeReg = runtimeIf.getMethod("getRecipeRegistry").invoke(jeiRuntime);
         List<?> categories = (List<?>) regIf.getMethod("getRecipeCategories").invoke(recipeReg);
@@ -323,38 +336,40 @@ public final class BioPostUhvL2Probe {
         Class<?> coreMapsCls = Class.forName("meowmel.gtqtcore.api.recipes.GTQTRecipeMaps");
         Object gfMap = coreMapsCls.getField("GODFORGE_SMELTING_RECIPES").get(null);
         Object ncMap = coreMapsCls.getField("NANOCHIP_ASSEMBLY_MATRIX_RECIPES").get(null);
-        String gfUid = String.valueOf(invokeNoArg(invokeNoArg(gfMap, "getPrimaryRecipeCategory"), "getUniqueID"));
-        String ncUid = String.valueOf(invokeNoArg(invokeNoArg(ncMap, "getPrimaryRecipeCategory"), "getUniqueID"));
-        for (String banned : new String[]{"gtqtcore:exo_foundry_modules", gfUid, ncUid}) {
-            if (catUids.contains(banned)) {
-                throw new IllegalStateException("Hidden post-UHV HEI category leaked: " + banned);
+        Class<?> mapCls = Class.forName("gregtech.api.recipes.RecipeMap");
+        Method primary = mapCls.getMethod("getPrimaryRecipeCategory");
+        Method uniqueId = Class.forName("gregtech.api.recipes.category.GTRecipeCategory").getMethod("getUniqueID");
+        Object gfCategory = primary.invoke(gfMap);
+        String gfUid = (String) uniqueId.invoke(gfCategory);
+        String ncUid = (String) uniqueId.invoke(primary.invoke(ncMap));
+        Map<?, ?> gfRecipes = (Map<?, ?>) mapCls.getMethod("getRecipesByCategory").invoke(gfMap);
+        List<?> smelting = (List<?>) gfRecipes.get(gfCategory);
+        boolean populated = smelting != null && !smelting.isEmpty();
+        if (populated && !catUids.contains(gfUid)) {
+            throw new IllegalStateException("Missing populated Godforge HEI category: " + gfUid);
+        }
+        for (String uid : new String[]{"gtqtcore:exo_foundry_modules", ncUid, "gtqtcore:circuit", "gregtech.multiblock_info"}) {
+            if (!catUids.contains(uid)) {
+                throw new IllegalStateException("Missing HEI category: " + uid);
             }
         }
-        if (!catUids.contains("gtqtcore:circuit") || !catUids.contains("gregtech.multiblock_info")) {
-            throw new IllegalStateException("Required visible HEI categories missing");
+        Object circuits = regIf.getMethod("getRecipeCategory", String.class).invoke(recipeReg, "gtqtcore:circuit");
+        Object focus = createFocus(recipeReg, "INPUT", circuitIcon);
+        List<?> wrappers = (List<?>) regIf.getMethod("getRecipeWrappers", catIf, Class.forName("mezz.jei.api.recipe.IFocus"))
+                .invoke(recipeReg, circuits, focus);
+        if (wrappers.isEmpty()) {
+            throw new IllegalStateException("Missing MAX mainframe input in HEI gtqtcore:circuit");
         }
 
-        LOGGER.info("GTQT_BIO_POSTUHV_L2_CLIENT_PREFLIGHT_OK visibleHeiItems=" + visibleKeys.size()
-                + " categories=" + catUids.size() + " creativeExempt=ok circuitsTwoWay=ok addons=ok tabs=ok");
+        LOGGER.info("GTQT_BIO_POSTUHV_L2_CLIENT_PREFLIGHT_OK visibilityClass=absent hulls=UHV..MAX circuits=UHV..MAX tabs=MAX "
+                + "godforgeSmelting=" + (populated ? "visible" : "empty") + " visibleHeiItems=" + visibleKeys.size()
+                + " categories=" + catUids.size());
     }
 
-    private static void assertVisible(Set<String> visibleKeys, Method isStackHidden, Object stack, String label) throws Exception {
-        if ((Boolean) isStackHidden.invoke(null, stack)) {
-            throw new IllegalStateException("Expected visible but PostUhvVisibility hid: " + label);
-        }
+    private static void assertVisible(Set<String> visibleKeys, Object stack, String label) throws Exception {
         String key = stackKey(stack);
         if (!visibleKeys.contains(key)) {
             throw new IllegalStateException("Expected visible in live HEI but missing: " + label + " (" + key + ")");
-        }
-    }
-
-    private static void assertHidden(Set<String> visibleKeys, Method isStackHidden, Object stack, String label) throws Exception {
-        if (!(Boolean) isStackHidden.invoke(null, stack)) {
-            throw new IllegalStateException("Expected hidden but PostUhvVisibility kept visible: " + label);
-        }
-        String key = stackKey(stack);
-        if (visibleKeys.contains(key)) {
-            throw new IllegalStateException("Expected hidden in live HEI but still present: " + label + " (" + key + ")");
         }
     }
 
@@ -385,6 +400,12 @@ public final class BioPostUhvL2Probe {
         return rn + "@" + meta;
     }
 
+    private static Object createFocus(Object recipeReg, String mode, Object stack) throws Exception {
+        Class<?> modeCls = Class.forName("mezz.jei.api.recipe.IFocus$Mode");
+        return Class.forName("mezz.jei.api.IRecipeRegistry").getMethod("createFocus", modeCls, Object.class)
+                .invoke(recipeReg, modeCls.getField(mode).get(null), stack);
+    }
+
     private static void openStageScreen(int stage) throws Exception {
         if (stage == 0) {
             Class.forName("meowmel.guideqt.GuideQT").getMethod("open", String.class)
@@ -395,29 +416,20 @@ public final class BioPostUhvL2Probe {
                 .getField("jeiRuntime").get(null);
         Class<?> runtimeIf = Class.forName("mezz.jei.api.IJeiRuntime");
         Class<?> guiIf = Class.forName("mezz.jei.api.IRecipesGui");
-        Class<?> regIf = Class.forName("mezz.jei.api.IRecipeRegistry");
         Object recipesGui = runtimeIf.getMethod("getRecipesGui").invoke(jeiRuntime);
-        if (stage == 1) {
-            guiIf.getMethod("showCategories", List.class)
-                    .invoke(recipesGui, Collections.singletonList("gtqtcore:circuit"));
-            return;
-        }
         Object recipeReg = runtimeIf.getMethod("getRecipeRegistry").invoke(jeiRuntime);
-        Class<?> modeCls = Class.forName("mezz.jei.api.recipe.IFocus$Mode");
-        Object mode;
-        Object targetStack;
-        if (stage == 2) {
-            mode = Enum.valueOf((Class<Enum>) modeCls, "INPUT");
+        Object focus;
+        if (stage == 1) {
+            Class<?> coreItems = Class.forName("meowmel.gtqtcore.common.items.GTQTMetaItems");
+            focus = createFocus(recipeReg, "INPUT", metaStack(coreItems, "SUPRACAUSAL_MAINFRAME_MAX"));
+        } else if (stage == 2) {
             Object ps = Class.forName("gregtech.common.metatileentities.MetaTileEntities")
                     .getField("POWER_SUBSTATION").get(null);
-            targetStack = mteStack(ps);
+            focus = createFocus(recipeReg, "INPUT", mteStack(ps));
         } else {
-            mode = Enum.valueOf((Class<Enum>) modeCls, "OUTPUT");
             Class<?> coreItems = Class.forName("meowmel.gtqtcore.common.items.GTQTMetaItems");
-            targetStack = metaStack(coreItems, "ORDINARY_ALGAE");
+            focus = createFocus(recipeReg, "OUTPUT", metaStack(coreItems, "ORDINARY_ALGAE"));
         }
-        Object focus = regIf.getMethod("createFocus", modeCls, Object.class)
-                .invoke(recipeReg, mode, targetStack);
         guiIf.getMethod("show", Class.forName("mezz.jei.api.recipe.IFocus"))
                 .invoke(recipesGui, focus);
     }
@@ -506,9 +518,5 @@ public final class BioPostUhvL2Probe {
                 .getConstructor(Class.forName("net.minecraft.client.gui.GuiScreen"),
                         Class.forName("net.minecraft.client.Minecraft"), serverDataCls)
                 .newInstance(null, mc, data);
-    }
-
-    private static Object invokeNoArg(Object target, String name) throws Exception {
-        return target.getClass().getMethod(name).invoke(target);
     }
 }
