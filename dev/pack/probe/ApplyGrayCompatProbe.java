@@ -77,6 +77,7 @@ public final class ApplyGrayCompatProbe {
     }
 
     private void verifyServerPreflight() throws Exception {
+        assertPostUhvVisibilityAbsent();
         if (!Loader.isModLoaded("applygray") || !Loader.isModLoaded("ae2")) {
             throw new IllegalStateException("Expected applygray and ae2 loaded");
         }
@@ -109,7 +110,16 @@ public final class ApplyGrayCompatProbe {
                 .invoke(null, "probe", null, null, 0);
         if (profile == null) throw new IllegalStateException("MachineCapabilityProfile.capture returned null");
 
-        LOGGER.info("GTQT_APPLYGRAY_COMPAT_PREFLIGHT_OK mods=applygray+ae2 mixins=4/4 mtes=5/5 profile=ok");
+        LOGGER.info("GTQT_APPLYGRAY_COMPAT_PREFLIGHT_OK mods=applygray+ae2 mixins=4/4 mtes=5/5 profile=ok visibilityClass=absent");
+    }
+
+    private static void assertPostUhvVisibilityAbsent() {
+        try {
+            Class.forName("gregtech.api.util.PostUhvVisibility", false, ApplyGrayCompatProbe.class.getClassLoader());
+        } catch (ClassNotFoundException expected) {
+            return;
+        }
+        throw new IllegalStateException("Obsolete gregtech.api.util.PostUhvVisibility is still present");
     }
 
     private static void assertAssignable(String ifaceName, String implName) throws Exception {
@@ -295,6 +305,7 @@ public final class ApplyGrayCompatProbe {
     }
 
     private void verifyClientPreflight() throws Exception {
+        assertPostUhvVisibilityAbsent();
         Object loader = Class.forName("meowmel.gtqtpackcompat.mixins.PackCompatLateMixinLoader")
                 .getConstructor().newInstance();
         Method queue = loader.getClass().getMethod("shouldMixinConfigQueue", String.class);
@@ -304,13 +315,7 @@ public final class ApplyGrayCompatProbe {
             throw new IllegalStateException("PackCompat AE2 split mismatch: ae2Tool=" + ae2Tool + " ae2Pattern=" + ae2Pattern);
         }
 
-        Class<?> visCls = Class.forName("gregtech.api.util.PostUhvVisibility");
-        if (!(Boolean) visCls.getMethod("isPostUhvHidden").invoke(null)) {
-            throw new IllegalStateException("Expected PostUhvVisibility.isPostUhvHidden() == true");
-        }
         Class<?> stackCls = Class.forName("net.minecraft.item.ItemStack");
-        Method isStackHidden = visCls.getMethod("isStackHidden", stackCls);
-
         Object jeiRuntime = Class.forName("gregtech.integration.jei.JustEnoughItemsModule")
                 .getField("jeiRuntime").get(null);
         if (jeiRuntime == null) throw new IllegalStateException("jeiRuntime is null");
@@ -327,21 +332,22 @@ public final class ApplyGrayCompatProbe {
             }
         }
 
-        assertVisible(visibleKeys, isStackHidden, itemStack("applygray", "quantum_storage_unit", 0), "quantum_storage_unit@0");
-        assertVisible(visibleKeys, isStackHidden, itemStack("applygray", "quantum_storage_unit", 3), "quantum_storage_unit@3");
-        assertHidden(visibleKeys, isStackHidden, itemStack("applygray", "quantum_storage_unit", 4), "quantum_storage_unit@4");
-        assertHidden(visibleKeys, isStackHidden, itemStack("applygray", "quantum_storage_unit", 8), "quantum_storage_unit@8");
+        for (int meta = 0; meta <= 8; meta++) {
+            assertVisible(visibleKeys, itemStack("applygray", "quantum_storage_unit", meta), "quantum_storage_unit@" + meta);
+        }
 
         Class<?> agMtes = Class.forName("applygray.common.ApplyGrayMetaTileEntities");
         Object[] providers = (Object[]) agMtes.getField("ME_PATTERN_PROVIDER").get(null);
-        assertVisible(visibleKeys, isStackHidden, mteStack(providers[6]), "ME_PATTERN_PROVIDER[UHV]");
-        assertHidden(visibleKeys, isStackHidden, mteStack(providers[7]), "ME_PATTERN_PROVIDER[UEV]");
-        assertVisible(visibleKeys, isStackHidden, mteStack(agMtes.getField("ECO_COMPUTER").get(null)), "ECO_COMPUTER");
+        String[] providerTiers = {"UHV", "UEV", "UIV", "UXV", "OpV"};
+        for (int i = 0; i < providerTiers.length; i++) {
+            assertVisible(visibleKeys, mteStack(providers[6 + i]), "ME_PATTERN_PROVIDER[" + providerTiers[i] + "]");
+        }
+        assertVisible(visibleKeys, mteStack(agMtes.getField("ECO_COMPUTER").get(null)), "ECO_COMPUTER");
         Object[] ecoMem = (Object[]) agMtes.getField("ECO_MEMORY").get(null);
-        assertVisible(visibleKeys, isStackHidden, mteStack(ecoMem[4]), "ECO_MEMORY[T5]");
+        assertVisible(visibleKeys, mteStack(ecoMem[4]), "ECO_MEMORY[T5]");
 
-        LOGGER.info("GTQT_APPLYGRAY_COMPAT_CLIENT_PREFLIGHT_OK packCompatSplit=ok visibleHeiItems="
-                + visibleKeys.size() + " quantumUnits=T1..T4_vis_T5..T9_hid ecoT5=vis");
+        LOGGER.info("GTQT_APPLYGRAY_COMPAT_CLIENT_PREFLIGHT_OK packCompatSplit=ok visibilityClass=absent "
+                + "quantumUnits=T1..T9 providers=UHV..OpV ecoT5=vis visibleHeiItems=" + visibleKeys.size());
     }
 
     private static void openEcoComputerHeiRecipe() throws Exception {
@@ -359,23 +365,10 @@ public final class ApplyGrayCompatProbe {
         guiIf.getMethod("show", Class.forName("mezz.jei.api.recipe.IFocus")).invoke(recipesGui, focus);
     }
 
-    private static void assertVisible(Set<String> visibleKeys, Method isStackHidden, Object stack, String label) throws Exception {
-        if ((Boolean) isStackHidden.invoke(null, stack)) {
-            throw new IllegalStateException("Expected visible but hidden: " + label);
-        }
+    private static void assertVisible(Set<String> visibleKeys, Object stack, String label) throws Exception {
         String key = stackKey(stack);
         if (!visibleKeys.contains(key)) {
             throw new IllegalStateException("Expected visible in live HEI but missing: " + label + " (" + key + ")");
-        }
-    }
-
-    private static void assertHidden(Set<String> visibleKeys, Method isStackHidden, Object stack, String label) throws Exception {
-        if (!(Boolean) isStackHidden.invoke(null, stack)) {
-            throw new IllegalStateException("Expected hidden but kept visible: " + label);
-        }
-        String key = stackKey(stack);
-        if (visibleKeys.contains(key)) {
-            throw new IllegalStateException("Expected hidden in live HEI but still present: " + label + " (" + key + ")");
         }
     }
 

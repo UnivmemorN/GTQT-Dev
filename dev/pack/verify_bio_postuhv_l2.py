@@ -1,4 +1,4 @@
-"""Cleanroom 0.6.13-alpha L3 acceptance runner for Legacy Biology Removal + Post-UHV Client Visibility + L2 Refrigerant 2 EU/L (12% net saving)."""
+"""Cleanroom 0.6.13-alpha L3 acceptance for legacy biology removal, UEV–MAX HEI coverage and L2 refrigerant at 2 EU/L."""
 
 from __future__ import annotations
 
@@ -21,13 +21,13 @@ CONFIG = runner.L3ProbeConfig(
     default_rig=DEV / "work/tp-bio-postuhv-l2-l3/rig",
     default_results=DEV / "work/tp-bio-postuhv-l2-l3/verification",
     expected_server_markers=(
-        "GTQT_BIO_POSTUHV_L2_PREFLIGHT_OK bioMaps=0 thermalIds=6348..6352 decoupledRecipes=ok l2EuPerL=2 coldLiters96=48",
+        "GTQT_BIO_POSTUHV_L2_PREFLIGHT_OK bioMaps=0 thermalIds=6348..6352 decoupledRecipes=ok l2EuPerL=2 coldLiters96=48 visibilityClass=absent",
     ),
     expected_client_markers=(
         "GTQT_PACK_CLIENT_OK phase=bio_postuhv_l2 user=" + USER,
-        "GTQT_BIO_POSTUHV_L2_CLIENT_PREFLIGHT_OK ",
+        "GTQT_BIO_POSTUHV_L2_CLIENT_PREFLIGHT_OK visibilityClass=absent hulls=UHV..MAX circuits=UHV..MAX tabs=MAX ",
         "GTQT_BIO_POSTUHV_L2_SCREENSHOT_OK file=01_guideqt_refrigeration_12pct.png ",
-        "GTQT_BIO_POSTUHV_L2_SCREENSHOT_OK file=02_hei_circuit_chain_uhv_cap.png ",
+        "GTQT_BIO_POSTUHV_L2_SCREENSHOT_OK file=02_hei_max_circuit_uses.png ",
         "GTQT_BIO_POSTUHV_L2_SCREENSHOT_OK file=03_hei_multiblock_power_substation.png ",
         "GTQT_BIO_POSTUHV_L2_SCREENSHOT_OK file=04_hei_mixer_algae_decoupled.png ",
         "GTQT_PACK_CLIENT_CHANNEL_CLOSED ticks=20",
@@ -35,7 +35,7 @@ CONFIG = runner.L3ProbeConfig(
     ),
     expected_screenshots=(
         "01_guideqt_refrigeration_12pct.png",
-        "02_hei_circuit_chain_uhv_cap.png",
+        "02_hei_max_circuit_uses.png",
         "03_hei_multiblock_power_substation.png",
         "04_hei_mixer_algae_decoupled.png",
     ),
@@ -48,9 +48,14 @@ CONFIG = runner.L3ProbeConfig(
     preflight_ok_marker="GTQT_BIO_POSTUHV_L2_PREFLIGHT_OK ",
     preflight_failed_marker="GTQT_BIO_POSTUHV_L2_PREFLIGHT_FAILED",
     mod_symbols={
-        "gregtech.api.util.PostUhvVisibility": ("isPostUhvHidden", "isStackHidden"),
-        "meowmel.gtqtcore.common.PostUhvCoreVisibility": ("register",),
-        "meowmel.gtqtpackcompat.compat.PostUhvCompat": ("registerDrTech", "registerPollution"),
+        "gregtech.api.recipes.RecipeMap": ("getPrimaryRecipeCategory", "getRecipesByCategory"),
+        "gregtech.api.recipes.category.GTRecipeCategory": ("getUniqueID",),
+        "meowmel.gtqtcore.api.recipes.GTQTRecipeMaps": ("GODFORGE_SMELTING_RECIPES", "NANOCHIP_ASSEMBLY_MATRIX_RECIPES"),
+        "meowmel.gtqtcore.common.metatileentities.GTQTMetaTileEntities": (
+            "EXO_FOUNDRY", "NANOCHIP_ASSEMBLY_COMPLEX", "GODFORGE_SMELTING_MODULE",
+        ),
+        "meowmel.gtqtcore.common.items.GTQTMetaItems": ("SUPRACAUSAL_MAINFRAME_MAX", "MINING_DRONE_MAX"),
+        "meowmel.gtqtcore.common.creativetab.GTQTCreativeTabs": ("GTQTCore_CIRCUIT", "GTQTCore_SPACE"),
         "meowmel.gtqtcore.api.heat.ExternalThermalExchangeEngine": ("coldLiters",),
     },
     srg_symbols=(
@@ -76,7 +81,8 @@ CONFIG = runner.L3ProbeConfig(
         "func_82594_a",
     ),
     feature_token_re=re.compile(
-        r"(?:PostUhvVisibility|PostUhvCoreVisibility|PostUhvCompat|GuiContainerCreativeMixin|ExternalThermalExchangeEngine|BiocellChain|AlgaeChain)",
+        r"(?:GTQTCreativeTabs|CircuitJei|SUPRACAUSAL_MAINFRAME_MAX|MINING_DRONE_MAX|exo_foundry|"
+        r"nanochip_assembly|godforge_smelting|ExternalThermalExchangeEngine|BiocellChain|AlgaeChain)",
         re.IGNORECASE,
     ),
 )
