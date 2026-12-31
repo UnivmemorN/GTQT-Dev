@@ -65,7 +65,11 @@ CONFIG = runner.L3ProbeConfig(
             "forMaterial",
             "isExempt",
             "coldLiters",
+            "fallbackEu",
             "HSSG",
+            "HSSE",
+            "NAQUADAH_ALLOY",
+            "TRINAQUADALLOY",
         ),
         "meowmel.gtqtcore.api.recipes.CastingCharge": (
             "values",
@@ -79,6 +83,8 @@ CONFIG = runner.L3ProbeConfig(
         "meowmel.gtqtcore.api.recipes.L3Operation": (
             "identify",
             "HSSG",
+            "HSSE",
+            "NAQUADAH_ALLOY",
         ),
         "meowmel.gtqtcore.api.recipes.properties.CastingPressureProperty": (
             "getInstance",
@@ -100,6 +106,10 @@ CONFIG = runner.L3ProbeConfig(
             "SCRAP_BILLET_WATERTIGHT_STEEL",
             "SCRAP_BILLET_HSSG",
             "SCRAP_BILLET_ZERON_100",
+            "SCRAP_BILLET_HSSE",
+            "SCRAP_BILLET_HSSS",
+            "SCRAP_BILLET_NAQUADAH_ALLOY",
+            "SCRAP_BILLET_TRINAQUADALLOY",
         ),
         "meowmel.gtqtcore.common.metatileentities.electric.MetaTileEntityMetallurgyAttachment": (
             "getPressureContainer",
