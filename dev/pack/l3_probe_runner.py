@@ -66,7 +66,7 @@ ASSET_ERROR_CONTEXT_RE = re.compile(
     re.IGNORECASE,
 )
 VINTAGEFIX_METAITEM_BLOCKSTATE_PROBE_RE = re.compile(
-    r"FastFileNotFoundException:\s+[a-z0-9_]+:blockstates/metaitems/",
+    r"FastFileNotFoundException:\s+[a-z0-9_]+:blockstates/(?:metaitems|material_sets)/",
     re.IGNORECASE,
 )
 

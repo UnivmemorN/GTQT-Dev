@@ -172,20 +172,52 @@ public final class P35dMetallurgyGovernanceProbe {
         }
         Class<?> stackCls = Class.forName("net.minecraft.item.ItemStack");
         Method getMaxStackSize = stackCls.getMethod("func_77976_d");
-        Method getOreIds = Class.forName("net.minecraftforge.oredict.OreDictionary")
-                .getMethod("getOreIDs", stackCls);
+        Method getItem = stackCls.getMethod("func_77973_b");
+        Class<?> oreDictCls = Class.forName("net.minecraftforge.oredict.OreDictionary");
+        Method getOreIds = oreDictCls.getMethod("getOreIDs", stackCls);
+        Method getOreName = oreDictCls.getMethod("getOreName", int.class);
+        Method scrapMethod = chargeCls.getMethod("scrap", int.class);
+        Class<?> mapsCls = Class.forName("gregtech.api.recipes.RecipeMaps");
+        Class<?> recipeCls = Class.forName("gregtech.api.recipes.Recipe");
+        Method getInputsForLeak = recipeCls.getMethod("getInputs");
+        Method acceptsLeak = Class.forName("gregtech.api.recipes.ingredients.GTRecipeInput")
+                .getMethod("acceptsStack", stackCls);
+        Collection<?> maceratorList = (Collection<?>) Class.forName("gregtech.api.recipes.RecipeMap")
+                .getMethod("getRecipeList").invoke(mapsCls.getField("MACERATOR_RECIPES").get(null));
+        Collection<?> extractorList = (Collection<?>) Class.forName("gregtech.api.recipes.RecipeMap")
+                .getMethod("getRecipeList").invoke(mapsCls.getField("EXTRACTOR_RECIPES").get(null));
+        Class<?> metaPrefixItemCls = Class.forName("gregtech.api.items.materialitem.MetaPrefixItem");
         Set<String> governedNames = new HashSet<>();
         for (Object charge : charges) {
             Object mat = chargeCls.getMethod("material").invoke(charge);
             governedNames.add(String.valueOf(mat.getClass().getMethod("getName").invoke(mat)));
-            Object scrapMeta = chargeCls.getMethod("scrap").invoke(charge);
-            Object scrapStack = scrapMeta.getClass().getMethod("getStackForm").invoke(scrapMeta);
+            Object scrapStack = scrapMethod.invoke(charge, 1);
             if (ProbeCommon.isEmptyStack(scrapStack) || ((Number) getMaxStackSize.invoke(scrapStack)).intValue() != 64) {
                 throw new IllegalStateException("Invalid scrap billet stack for " + charge);
             }
+            Object scrapItem = getItem.invoke(scrapStack);
+            if (!metaPrefixItemCls.isInstance(scrapItem)) {
+                throw new IllegalStateException("Scrap billet must be MetaPrefixItem for " + charge + ", got " + scrapItem);
+            }
             int[] oreIds = (int[]) getOreIds.invoke(null, scrapStack);
-            if (oreIds.length != 0) {
-                throw new IllegalStateException("Scrap billet must have zero OreDict tags: " + charge);
+            String expectedOre = "scrapBillet" + mat.getClass().getMethod("toCamelCaseString").invoke(mat);
+            if (oreIds.length != 1 || !expectedOre.equals(getOreName.invoke(null, oreIds[0]))) {
+                throw new IllegalStateException("Scrap billet must have sole OreDict tag " + expectedOre
+                        + " for " + charge + ", got count=" + oreIds.length);
+            }
+            for (Object r : maceratorList) {
+                for (Object in : (List<?>) getInputsForLeak.invoke(r)) {
+                    if ((Boolean) acceptsLeak.invoke(in, scrapStack)) {
+                        throw new IllegalStateException("Scrap billet leaked into MACERATOR_RECIPES for " + charge + ": " + r);
+                    }
+                }
+            }
+            for (Object r : extractorList) {
+                for (Object in : (List<?>) getInputsForLeak.invoke(r)) {
+                    if ((Boolean) acceptsLeak.invoke(in, scrapStack)) {
+                        throw new IllegalStateException("Scrap billet leaked into EXTRACTOR_RECIPES for " + charge + ": " + r);
+                    }
+                }
             }
         }
 
@@ -196,7 +228,6 @@ public final class P35dMetallurgyGovernanceProbe {
         if (castingList.size() != 24) {
             throw new IllegalStateException("Expected 24 CONTROLLED_CASTING_RECIPES, got " + castingList.size());
         }
-        Class<?> recipeCls = Class.forName("gregtech.api.recipes.Recipe");
         Method getProp = recipeCls.getMethod("getProperty",
                 Class.forName("gregtech.api.recipes.properties.RecipeProperty"), Object.class);
         Object pressureProp = Class.forName("meowmel.gtqtcore.api.recipes.properties.CastingPressureProperty")
@@ -265,7 +296,6 @@ public final class P35dMetallurgyGovernanceProbe {
             throw new IllegalStateException("CONTROLLED_CASTING_RECIPES missing native MUI2 JeiRecipeLayout");
         }
 
-        Class<?> mapsCls = Class.forName("gregtech.api.recipes.RecipeMaps");
         Object vacuumMap = mapsCls.getField("VACUUM_RECIPES").get(null);
         Object lookup = Class.forName("gregtech.api.recipes.RecipeMap").getMethod("getLookup").invoke(vacuumMap);
         Set<Object> allVacuum = Collections.newSetFromMap(new IdentityHashMap<>());
@@ -292,8 +322,7 @@ public final class P35dMetallurgyGovernanceProbe {
             int expectedFallbackEu = ((Number) fallbackEuMethod.invoke(alloy)).intValue();
             Object mat = chargeCls.getMethod("material").invoke(charge);
             Object ingot2 = chargeCls.getMethod("ingots", int.class).invoke(charge, 2);
-            Object scrapMeta = chargeCls.getMethod("scrap").invoke(charge);
-            Object scrap2 = scrapMeta.getClass().getMethod("getStackForm", int.class).invoke(scrapMeta, 2);
+            Object scrap2 = scrapMethod.invoke(charge, 2);
             Object hot1 = queryMaterialItemObj("ingotHot", mat, 1);
             Object ingot1 = chargeCls.getMethod("ingots", int.class).invoke(charge, 1);
             Object moltenFluid = getFluidByKey.invoke(mat, moltenKey);
@@ -360,8 +389,7 @@ public final class P35dMetallurgyGovernanceProbe {
         Object quicklime = queryMaterialItem("dustSmall", "Quicklime", 1);
         FluidStack o2 = queryGtFluid("Oxygen", "GAS", 100);
         for (Object charge : charges) {
-            Object scrapMeta = chargeCls.getMethod("scrap").invoke(charge);
-            Object scrap1 = scrapMeta.getClass().getMethod("getStackForm").invoke(scrapMeta);
+            Object scrap1 = scrapMethod.invoke(charge, 1);
             FluidStack expectedMolten = (FluidStack) chargeCls.getMethod("molten", int.class).invoke(charge, 144);
             boolean matched = false;
             for (Object r : arcList) {
@@ -600,7 +628,7 @@ public final class P35dMetallurgyGovernanceProbe {
         muffle(arcFurnace);
         topUpSingleBlockEnergy(arcFurnace);
         Object arcInItems = invokeNoArg(arcFurnace, "getImportItems");
-        setHandlerSlot(arcInItems, 0, queryScrapBillet("SCRAP_BILLET_TRINAQUADALLOY", 1));
+        setHandlerSlot(arcInItems, 0, queryScrapBillet("TRINAQUADALLOY", 1));
         setHandlerSlot(arcInItems, 1, queryMaterialItem("dustSmall", "Quicklime", 1));
         ProbeCommon.setTankFluid(tankAt0(invokeNoArg(arcFurnace, "getImportFluids")),
                 queryGtFluid("Oxygen", "GAS", 100));
@@ -708,7 +736,7 @@ public final class P35dMetallurgyGovernanceProbe {
         if (vfStage == 0) {
             vfMaxHssgCredit = Math.max(vfMaxHssgCredit, credit);
             int ingots = countItemInExportBus(vfItemOut, queryMaterialItem("ingot", "HSSG", 1));
-            int scraps = countItemInExportBus(vfItemOut, queryScrapBillet("SCRAP_BILLET_HSSG", 1));
+            int scraps = countItemInExportBus(vfItemOut, queryScrapBillet("HSSG", 1));
             if (ingots + scraps >= 4) {
                 int hotL2 = ((IFluidTank) invokeNoArg(vfModule842, "getHotTank")).getFluidAmount();
                 if (ingots != 2 || scraps != 2 || vfMaxHssgCredit != 0L || hotL2 != 0) {
@@ -809,7 +837,7 @@ public final class P35dMetallurgyGovernanceProbe {
                 castSawParallel4 = true;
             }
             int ingots = countItemInExportBus(castItemOut, queryMaterialItem("ingot", "WatertightSteel", 1));
-            int scraps = countItemInExportBus(castItemOut, queryScrapBillet("SCRAP_BILLET_WATERTIGHT_STEEL", 1));
+            int scraps = countItemInExportBus(castItemOut, queryScrapBillet("WATERTIGHT_STEEL", 1));
             int pendingHot = ((Number) invokeNoArg(castController, "getPendingHotL2")).intValue();
             if (ingots + scraps >= 16 && !isControllerActive(castController) && pendingHot == 0) {
                 int hotL2 = amountOf(castFluidOut0, castFluidOut1, queryGtqtFluid("L2RefrigerantHot", 1));
@@ -833,7 +861,7 @@ public final class P35dMetallurgyGovernanceProbe {
         if (castStage == 3) {
             setAttachmentPressure(castModule850, 7_200_000.0);
             int ingots = countItemInExportBus(castItemOut, queryMaterialItem("ingot", "Trinaquadalloy", 1));
-            int scraps = countItemInExportBus(castItemOut, queryScrapBillet("SCRAP_BILLET_TRINAQUADALLOY", 1));
+            int scraps = countItemInExportBus(castItemOut, queryScrapBillet("TRINAQUADALLOY", 1));
             int pendingHot = ((Number) invokeNoArg(castController, "getPendingHotL2")).intValue();
             if (ingots + scraps >= 4 && !isControllerActive(castController) && pendingHot == 0) {
                 int hotL2 = amountOf(castFluidOut0, castFluidOut1, queryGtqtFluid("L2RefrigerantHot", 1));
@@ -854,7 +882,7 @@ public final class P35dMetallurgyGovernanceProbe {
 
         if (castStage == 4) {
             int ingots = countItemInExportBus(castItemOut, queryMaterialItem("ingot", "HSSG", 1));
-            int scraps = countItemInExportBus(castItemOut, queryScrapBillet("SCRAP_BILLET_HSSG", 1));
+            int scraps = countItemInExportBus(castItemOut, queryScrapBillet("HSSG", 1));
             int pendingHot = ((Number) invokeNoArg(castController, "getPendingHotL2")).intValue();
             if (ingots + scraps >= 4 && !isControllerActive(castController) && pendingHot == 0) {
                 int hotL2 = amountOf(castFluidOut0, castFluidOut1, queryGtqtFluid("L2RefrigerantHot", 1));
@@ -909,7 +937,7 @@ public final class P35dMetallurgyGovernanceProbe {
             }
             setAttachmentPressure(castModule850, 5_500_000.0);
             int ingots = countItemInExportBus(castItemOut, queryMaterialItem("ingot", "NaquadahAlloy", 1));
-            int scraps = countItemInExportBus(castItemOut, queryScrapBillet("SCRAP_BILLET_NAQUADAH_ALLOY", 1));
+            int scraps = countItemInExportBus(castItemOut, queryScrapBillet("NAQUADAH_ALLOY", 1));
             int pendingHot = ((Number) invokeNoArg(castController, "getPendingHotL2")).intValue();
             if (ingots + scraps >= 4 && !isControllerActive(castController) && pendingHot == 0) {
                 int remainingCold = tankAt0(invokeNoArg(castFluidIn1, "getImportFluids")).getFluidAmount();
@@ -990,7 +1018,7 @@ public final class P35dMetallurgyGovernanceProbe {
                 Class.forName("net.minecraft.item.ItemStack"), boolean.class);
         insertItem.invoke(meBusHandler, 0, queryMaterialItem("ingot", "WatertightSteel", 64), false);
         insertItem.invoke(meBusHandler, 0, queryMaterialItem("ingot", "WatertightSteel", 12), false);
-        insertItem.invoke(meBusHandler, 0, queryScrapBillet("SCRAP_BILLET_WATERTIGHT_STEEL", 16), false);
+        insertItem.invoke(meBusHandler, 0, queryScrapBillet("WATERTIGHT_STEEL", 16), false);
         LOGGER.info("GTQT_P35D_ME_HATCH_SERVER_OK controllerRetained=true attached=true");
 
         setWorkingEnabled(absModule849, true);
@@ -1298,7 +1326,7 @@ public final class P35dMetallurgyGovernanceProbe {
             if (clientStage == 5) {
                 if (!heiOpened) {
                     if (screen != null && stageTicks < 15) return;
-                    openItemFocus(queryScrapBillet("SCRAP_BILLET_TRINAQUADALLOY", 1), "INPUT");
+                    openItemFocus(queryScrapBillet("TRINAQUADALLOY", 1), "INPUT");
                     heiOpened = true;
                     guiOpenTicks = 0;
                     stageTicks = 0;
@@ -1814,9 +1842,12 @@ public final class P35dMetallurgyGovernanceProbe {
                 .invoke(null, prefix, mat, count);
     }
 
-    private static Object queryScrapBillet(String fieldName, int count) throws Exception {
-        Object metaItem = Class.forName("meowmel.gtqtcore.common.items.GTQTMetaItems").getField(fieldName).get(null);
-        return metaItem.getClass().getMethod("getStackForm", int.class).invoke(metaItem, count);
+    private static Object queryScrapBillet(String alloyName, int count) throws Exception {
+        Class<?> alloyCls = Class.forName("meowmel.gtqtcore.api.metallurgy.MetallurgyAlloy");
+        Object alloy = alloyCls.getField(alloyName).get(null);
+        Class<?> chargeCls = Class.forName("meowmel.gtqtcore.api.recipes.CastingCharge");
+        Object charge = chargeCls.getMethod("of", alloyCls).invoke(null, alloy);
+        return chargeCls.getMethod("scrap", int.class).invoke(charge, count);
     }
 
     private static Object getShapeMoldIngot() throws Exception {
