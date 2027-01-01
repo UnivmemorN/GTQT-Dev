@@ -72,6 +72,7 @@ CONFIG = runner.L3ProbeConfig(
             "TRINAQUADALLOY",
         ),
         "meowmel.gtqtcore.api.recipes.CastingCharge": (
+            "of",
             "values",
             "material",
             "scrap",
@@ -102,14 +103,8 @@ CONFIG = runner.L3ProbeConfig(
             "CRYOGENIC_FREEZER",
             "EXTERNAL_COLD_EXCHANGE_MODULE",
         ),
-        "meowmel.gtqtcore.common.items.GTQTMetaItems": (
-            "SCRAP_BILLET_WATERTIGHT_STEEL",
-            "SCRAP_BILLET_HSSG",
-            "SCRAP_BILLET_ZERON_100",
-            "SCRAP_BILLET_HSSE",
-            "SCRAP_BILLET_HSSS",
-            "SCRAP_BILLET_NAQUADAH_ALLOY",
-            "SCRAP_BILLET_TRINAQUADALLOY",
+        "meowmel.gtqtcore.api.unification.ore.GTQTOrePrefix": (
+            "scrapBillet",
         ),
         "meowmel.gtqtcore.common.metatileentities.electric.MetaTileEntityMetallurgyAttachment": (
             "getPressureContainer",
@@ -245,7 +240,7 @@ CONFIG = runner.L3ProbeConfig(
     feature_token_re=re.compile(
         r"(?:MetallurgyAlloy|MetallurgyGovernance|CastingYield|ContinuousCasting|"
         r"ControlledCasting|CastingCharge|AbsAtmospherePreheat|CastingPressure|"
-        r"MetallurgyAttachment|scrap_billet)",
+        r"MetallurgyAttachment|scrap_billet|scrapBillet)",
         re.IGNORECASE,
     ),
 )
