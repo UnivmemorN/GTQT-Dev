@@ -148,7 +148,7 @@ public final class P35dMetallurgyGovernanceProbe {
         if (!ENABLED) return;
         try {
             verifyPreflight();
-            LOGGER.info("GTQT_P35D_PREFLIGHT_OK alloys=12 castingRecipes=24 l3Recipes=6 l3Pressure=3 heiProps=true remeltRecipes=12 vacuumFallbacks=24 bootstrapSafe=true");
+            LOGGER.info("GTQT_P35D_PREFLIGHT_OK alloys=21 gtScrap=15 gtqtScrap=6 castingRecipes=42 l3Recipes=6 l3Pressure=3 heiProps=true remeltRecipes=21 vacuumFallbacks=42 bootstrapSafe=true");
         } catch (Throwable t) {
             serverRigFailed = true;
             LOGGER.error("GTQT_P35D_PREFLIGHT_FAILED error=" + t, t);
@@ -167,12 +167,13 @@ public final class P35dMetallurgyGovernanceProbe {
 
         Class<?> chargeCls = Class.forName("meowmel.gtqtcore.api.recipes.CastingCharge");
         Object[] charges = (Object[]) chargeCls.getMethod("values").invoke(null);
-        if (charges.length != 12) {
-            throw new IllegalStateException("Expected 12 CastingCharge alloys (Batch 1 + 2), got " + charges.length);
+        if (charges.length != 21) {
+            throw new IllegalStateException("Expected 21 CastingCharge alloys (Batch 1 + 2 + 3), got " + charges.length);
         }
         Class<?> stackCls = Class.forName("net.minecraft.item.ItemStack");
         Method getMaxStackSize = stackCls.getMethod("func_77976_d");
         Method getItem = stackCls.getMethod("func_77973_b");
+        Method getRegName = Class.forName("net.minecraftforge.registries.IForgeRegistryEntry").getMethod("getRegistryName");
         Class<?> oreDictCls = Class.forName("net.minecraftforge.oredict.OreDictionary");
         Method getOreIds = oreDictCls.getMethod("getOreIDs", stackCls);
         Method getOreName = oreDictCls.getMethod("getOreName", int.class);
@@ -187,10 +188,11 @@ public final class P35dMetallurgyGovernanceProbe {
         Collection<?> extractorList = (Collection<?>) Class.forName("gregtech.api.recipes.RecipeMap")
                 .getMethod("getRecipeList").invoke(mapsCls.getField("EXTRACTOR_RECIPES").get(null));
         Class<?> metaPrefixItemCls = Class.forName("gregtech.api.items.materialitem.MetaPrefixItem");
-        Set<String> governedNames = new HashSet<>();
+        int gtScrapCount = 0;
+        int gtqtScrapCount = 0;
         for (Object charge : charges) {
             Object mat = chargeCls.getMethod("material").invoke(charge);
-            governedNames.add(String.valueOf(mat.getClass().getMethod("getName").invoke(mat)));
+            String matModid = String.valueOf(mat.getClass().getMethod("getModid").invoke(mat));
             Object scrapStack = scrapMethod.invoke(charge, 1);
             if (ProbeCommon.isEmptyStack(scrapStack) || ((Number) getMaxStackSize.invoke(scrapStack)).intValue() != 64) {
                 throw new IllegalStateException("Invalid scrap billet stack for " + charge);
@@ -199,6 +201,15 @@ public final class P35dMetallurgyGovernanceProbe {
             if (!metaPrefixItemCls.isInstance(scrapItem)) {
                 throw new IllegalStateException("Scrap billet must be MetaPrefixItem for " + charge + ", got " + scrapItem);
             }
+            String scrapReg = String.valueOf(getRegName.invoke(scrapItem));
+            String expectedReg = matModid + ":meta_scrap_billet";
+            if (!expectedReg.equals(scrapReg)) {
+                throw new IllegalStateException("Scrap billet registry mismatch for " + charge
+                        + ": expected " + expectedReg + ", got " + scrapReg);
+            }
+            if ("gregtech".equals(matModid)) gtScrapCount++;
+            else if ("gtqtcore".equals(matModid)) gtqtScrapCount++;
+            else throw new IllegalStateException("Unexpected alloy namespace " + matModid + " for " + charge);
             int[] oreIds = (int[]) getOreIds.invoke(null, scrapStack);
             String expectedOre = "scrapBillet" + mat.getClass().getMethod("toCamelCaseString").invoke(mat);
             if (oreIds.length != 1 || !expectedOre.equals(getOreName.invoke(null, oreIds[0]))) {
@@ -220,13 +231,17 @@ public final class P35dMetallurgyGovernanceProbe {
                 }
             }
         }
+        if (gtScrapCount != 15 || gtqtScrapCount != 6) {
+            throw new IllegalStateException("Expected 15 gregtech + 6 gtqtcore scrap billets, got "
+                    + gtScrapCount + " + " + gtqtScrapCount);
+        }
 
         Object castingMap = Class.forName("meowmel.gtqtcore.api.recipes.GTQTRecipeMaps")
                 .getField("CONTROLLED_CASTING_RECIPES").get(null);
         Collection<?> castingList = (Collection<?>) Class.forName("gregtech.api.recipes.RecipeMap")
                 .getMethod("getRecipeList").invoke(castingMap);
-        if (castingList.size() != 24) {
-            throw new IllegalStateException("Expected 24 CONTROLLED_CASTING_RECIPES, got " + castingList.size());
+        if (castingList.size() != 42) {
+            throw new IllegalStateException("Expected 42 CONTROLLED_CASTING_RECIPES, got " + castingList.size());
         }
         Method getProp = recipeCls.getMethod("getProperty",
                 Class.forName("gregtech.api.recipes.properties.RecipeProperty"), Object.class);
@@ -246,8 +261,8 @@ public final class P35dMetallurgyGovernanceProbe {
             }
             seenCharges.add(c);
         }
-        if (seenCharges.size() != 12) {
-            throw new IllegalStateException("Expected 12 distinct alloys in CONTROLLED_CASTING_RECIPES, got " + seenCharges.size());
+        if (seenCharges.size() != 21) {
+            throw new IllegalStateException("Expected 21 distinct alloys in CONTROLLED_CASTING_RECIPES, got " + seenCharges.size());
         }
         Object l3Map = Class.forName("meowmel.gtqtcore.api.recipes.GTQTRecipeMaps")
                 .getField("L3_CRYOGENIC_RECIPES").get(null);
@@ -363,8 +378,8 @@ public final class P35dMetallurgyGovernanceProbe {
             }
             totalFallbacks += fallbackCount;
         }
-        if (totalFallbacks != 24) {
-            throw new IllegalStateException("Expected 24 total bare fallbacks, got " + totalFallbacks);
+        if (totalFallbacks != 42) {
+            throw new IllegalStateException("Expected 42 total bare fallbacks, got " + totalFallbacks);
         }
 
         Object tsHot = queryMaterialItem("ingotHot", "TungstenSteel", 1);
@@ -422,6 +437,7 @@ public final class P35dMetallurgyGovernanceProbe {
         Method getUnif = Class.forName("gregtech.api.unification.OreDictUnifier")
                 .getMethod("getUnificationEntry", stackCls);
         Class<?> unifCls = Class.forName("gregtech.api.unification.stack.UnificationEntry");
+        Method matchesAlloy = alloyCls.getMethod("matches", String.class, String.class);
         boolean found849 = false, found850 = false;
         for (Object r : asmList) {
             List<?> outs = (List<?>) getOutputs.invoke(r);
@@ -435,8 +451,12 @@ public final class P35dMetallurgyGovernanceProbe {
                     Object entry = getUnif.invoke(null, s);
                     if (entry != null) {
                         Object mat = unifCls.getField("material").get(entry);
-                        if (mat != null && governedNames.contains(String.valueOf(mat.getClass().getMethod("getName").invoke(mat)))) {
-                            throw new IllegalStateException("Bootstrap violation: 849/850 recipe uses governed alloy " + mat);
+                        if (mat != null) {
+                            String modid = String.valueOf(mat.getClass().getMethod("getModid").invoke(mat));
+                            String name = String.valueOf(mat.getClass().getMethod("getName").invoke(mat));
+                            if ((Boolean) matchesAlloy.invoke(null, modid, name)) {
+                                throw new IllegalStateException("Bootstrap violation: 849/850 recipe uses governed alloy " + modid + ":" + name);
+                            }
                         }
                     }
                 }
@@ -595,7 +615,7 @@ public final class P35dMetallurgyGovernanceProbe {
         buildFreezerShell(world, rx3, baseY, rz3, cryoCasing, coilT3);
         placeMetaTileEntity(world, ProbeCommon.newBlockPos(rx3, baseY + 3, rz3 + 1), mufflers[1], up);
         placeMetaTileEntity(world, ProbeCommon.newBlockPos(rx3 - 1, baseY, rz3), autoMaint, north);
-        placeMetaTileEntity(world, ProbeCommon.newBlockPos(rx3 + 1, baseY, rz3), energyHatches[7], north);
+        placeMetaTileEntity(world, ProbeCommon.newBlockPos(rx3 + 1, baseY, rz3), energyHatches[8], north);
         castItemIn = placeMetaTileEntity(world, ProbeCommon.newBlockPos(rx3 - 1, baseY, rz3 + 1), itemInBuses[3], west);
         castItemOut = placeMetaTileEntity(world, ProbeCommon.newBlockPos(rx3 + 1, baseY, rz3 + 1), itemOutBuses[3], east);
         castFluidIn0 = placeMetaTileEntity(world, ProbeCommon.newBlockPos(rx3 - 1, baseY, rz3 + 2), fluidInHatches[7], south);
@@ -623,12 +643,12 @@ public final class P35dMetallurgyGovernanceProbe {
         int rx4 = px + 14, rz4 = pz - 14;
         clearAirVolume(world, rx4 - 1, baseY, rz4 - 1, rx4 + 1, baseY + 2, rz4 + 1);
         Object[] arcArr = (Object[]) gtMtes.getField("ARC_FURNACE").get(null);
-        Object zpmArcSample = findTieredSample(arcArr, 7);
-        arcFurnace = placeMetaTileEntity(world, ProbeCommon.newBlockPos(rx4, baseY, rz4), zpmArcSample, north);
+        Object uvArcSample = findTieredSample(arcArr, 8);
+        arcFurnace = placeMetaTileEntity(world, ProbeCommon.newBlockPos(rx4, baseY, rz4), uvArcSample, north);
         muffle(arcFurnace);
         topUpSingleBlockEnergy(arcFurnace);
         Object arcInItems = invokeNoArg(arcFurnace, "getImportItems");
-        setHandlerSlot(arcInItems, 0, queryScrapBillet("TRINAQUADALLOY", 1));
+        setHandlerSlot(arcInItems, 0, queryScrapBillet("ENRICHED_NAQUADAH_ALLOY", 1));
         setHandlerSlot(arcInItems, 1, queryMaterialItem("dustSmall", "Quicklime", 1));
         ProbeCommon.setTankFluid(tankAt0(invokeNoArg(arcFurnace, "getImportFluids")),
                 queryGtFluid("Oxygen", "GAS", 100));
@@ -846,12 +866,12 @@ public final class P35dMetallurgyGovernanceProbe {
                             + " ingots=" + ingots + " scraps=" + scraps + " hotL2=" + hotL2);
                 }
                 clearCastingIo();
-                setAttachmentPressure(castModule850, 7_200_000.0);
+                setAttachmentPressure(castModule850, 8_500_000.0);
                 setBusSlot(castItemIn, 0, getShapeMoldIngot());
                 ProbeCommon.setTankFluid(tankAt0(invokeNoArg(castFluidIn0, "getImportFluids")),
-                        queryGtFluid("Trinaquadalloy", "MOLTEN", 576));
+                        queryGtqtFluidByKey("EnrichedNaquadahAlloy", "MOLTEN", 576));
                 ProbeCommon.setTankFluid(tankAt0(invokeNoArg(castFluidIn1, "getImportFluids")),
-                        queryGtqtFluid("L2RefrigerantCold", 100_000));
+                        queryGtqtFluid("L2RefrigerantCold", 126_000));
                 castStage = 3;
                 castStageTicks = 0;
             }
@@ -859,14 +879,14 @@ public final class P35dMetallurgyGovernanceProbe {
         }
 
         if (castStage == 3) {
-            setAttachmentPressure(castModule850, 7_200_000.0);
-            int ingots = countItemInExportBus(castItemOut, queryMaterialItem("ingot", "Trinaquadalloy", 1));
-            int scraps = countItemInExportBus(castItemOut, queryScrapBillet("TRINAQUADALLOY", 1));
+            setAttachmentPressure(castModule850, 8_500_000.0);
+            int ingots = countItemInExportBus(castItemOut, queryGtqtMaterialItem("ingot", "EnrichedNaquadahAlloy", 1));
+            int scraps = countItemInExportBus(castItemOut, queryScrapBillet("ENRICHED_NAQUADAH_ALLOY", 1));
             int pendingHot = ((Number) invokeNoArg(castController, "getPendingHotL2")).intValue();
             if (ingots + scraps >= 4 && !isControllerActive(castController) && pendingHot == 0) {
                 int hotL2 = amountOf(castFluidOut0, castFluidOut1, queryGtqtFluid("L2RefrigerantHot", 1));
-                if (ingots != 3 || scraps != 1 || hotL2 != 100_000) {
-                    throw new IllegalStateException("Mode 3 Continuous Trinaquadalloy 3+1 mismatch: ingots=" + ingots
+                if (ingots != 3 || scraps != 1 || hotL2 != 126_000) {
+                    throw new IllegalStateException("Mode 3 Continuous UV EnrichedNaquadahAlloy 3+1 mismatch: ingots=" + ingots
                             + " scraps=" + scraps + " hotL2=" + hotL2);
                 }
                 clearCastingIo();
@@ -953,7 +973,7 @@ public final class P35dMetallurgyGovernanceProbe {
                 }
                 castReworkHotL2 = returnedHot;
                 castingVerified = true;
-                LOGGER.info("GTQT_P35D_CASTING_OK continuous4x=16+0 trinaquad3plus1=3+1 pumpStopSevere=0+4 precisionNaquadahRework=4+0 precisionTicks="
+                LOGGER.info("GTQT_P35D_CASTING_OK continuous4x=16+0 enrichedNaqUv3plus1=3+1 pumpStopSevere=0+4 precisionNaquadahRework=4+0 precisionTicks="
                         + precisionTicks + " leftoverHot=4 reworkHotL2=" + castReworkHotL2 + " dismantleLimit=1");
             }
         }
@@ -964,9 +984,9 @@ public final class P35dMetallurgyGovernanceProbe {
         IFluidTank outTank = tankAt0(invokeNoArg(arcFurnace, "getExportFluids"));
         FluidStack out = outTank.getFluid();
         if (out != null && out.amount > 0) {
-            FluidStack expected = queryGtFluid("Trinaquadalloy", "MOLTEN", 144);
+            FluidStack expected = queryGtqtFluidByKey("EnrichedNaquadahAlloy", "MOLTEN", 144);
             if (!expected.isFluidStackIdentical(out)) {
-                throw new IllegalStateException("ArcFurnace remelt output mismatch: expected 144 mB molten.trinaquadalloy, got " + out);
+                throw new IllegalStateException("ArcFurnace remelt output mismatch: expected 144 mB molten.enriched_naquadah_alloy, got " + out);
             }
             Object inItems = invokeNoArg(arcFurnace, "getImportItems");
             Object slot0 = inItems.getClass().getMethod("getStackInSlot", int.class).invoke(inItems, 0);
@@ -977,7 +997,7 @@ public final class P35dMetallurgyGovernanceProbe {
                         + " slot1=" + slot1 + " o2Left=" + o2Left);
             }
             remeltVerified = true;
-            LOGGER.info("GTQT_P35D_REMELT_OK scrap=trinaquadalloy moltenOut=144 o2Used=100");
+            LOGGER.info("GTQT_P35D_REMELT_OK scrap=gtqtcore:enriched_naquadah_alloy moltenOut=144 o2Used=100");
         }
     }
 
@@ -1018,7 +1038,7 @@ public final class P35dMetallurgyGovernanceProbe {
                 Class.forName("net.minecraft.item.ItemStack"), boolean.class);
         insertItem.invoke(meBusHandler, 0, queryMaterialItem("ingot", "WatertightSteel", 64), false);
         insertItem.invoke(meBusHandler, 0, queryMaterialItem("ingot", "WatertightSteel", 12), false);
-        insertItem.invoke(meBusHandler, 0, queryScrapBillet("WATERTIGHT_STEEL", 16), false);
+        insertItem.invoke(meBusHandler, 0, queryScrapBillet("ENRICHED_NAQUADAH_ALLOY", 16), false);
         LOGGER.info("GTQT_P35D_ME_HATCH_SERVER_OK controllerRetained=true attached=true");
 
         setWorkingEnabled(absModule849, true);
@@ -1291,7 +1311,7 @@ public final class P35dMetallurgyGovernanceProbe {
             if (clientStage == 4) {
                 if (!heiOpened) {
                     if (screen != null && stageTicks < 15) return;
-                    openItemFocus(queryMaterialItem("ingotHot", "Trinaquadalloy", 1), "INPUT");
+                    openItemFocus(queryGtqtMaterialItem("ingotHot", "EnrichedNaquadahAlloy", 1), "INPUT");
                     heiOpened = true;
                     guiOpenTicks = 0;
                     stageTicks = 0;
@@ -1326,7 +1346,7 @@ public final class P35dMetallurgyGovernanceProbe {
             if (clientStage == 5) {
                 if (!heiOpened) {
                     if (screen != null && stageTicks < 15) return;
-                    openItemFocus(queryScrapBillet("TRINAQUADALLOY", 1), "INPUT");
+                    openItemFocus(queryScrapBillet("ENRICHED_NAQUADAH_ALLOY", 1), "INPUT");
                     heiOpened = true;
                     guiOpenTicks = 0;
                     stageTicks = 0;
@@ -1829,8 +1849,21 @@ public final class P35dMetallurgyGovernanceProbe {
         return (FluidStack) mat.getClass().getMethod("getFluid", int.class).invoke(mat, amount);
     }
 
+    private static FluidStack queryGtqtFluidByKey(String matName, String keyName, int amount) throws Exception {
+        Object mat = Class.forName("meowmel.gtqtcore.api.unification.material.GTQTMaterials").getField(matName).get(null);
+        Object key = Class.forName("gregtech.api.fluids.store.FluidStorageKeys").getField(keyName).get(null);
+        return (FluidStack) mat.getClass()
+                .getMethod("getFluid", Class.forName("gregtech.api.fluids.store.FluidStorageKey"), int.class)
+                .invoke(mat, key, amount);
+    }
+
     private static Object queryMaterialItem(String prefixName, String matName, int count) throws Exception {
         Object mat = Class.forName("gregtech.api.unification.material.Materials").getField(matName).get(null);
+        return queryMaterialItemObj(prefixName, mat, count);
+    }
+
+    private static Object queryGtqtMaterialItem(String prefixName, String matName, int count) throws Exception {
+        Object mat = Class.forName("meowmel.gtqtcore.api.unification.material.GTQTMaterials").getField(matName).get(null);
         return queryMaterialItemObj(prefixName, mat, count);
     }
 
