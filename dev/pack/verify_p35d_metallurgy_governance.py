@@ -21,12 +21,12 @@ CONFIG = runner.L3ProbeConfig(
     default_rig=DEV / "work/tp-p35d-l3/rig",
     default_results=DEV / "work/tp-p35d-l3/verification",
     expected_server_markers=(
-        "GTQT_P35D_PREFLIGHT_OK ",
+        "GTQT_P35D_PREFLIGHT_OK alloys=21 gtScrap=15 gtqtScrap=6 castingRecipes=42 l3Recipes=6 l3Pressure=3 heiProps=true remeltRecipes=21 vacuumFallbacks=42 bootstrapSafe=true",
         "GTQT_P35D_ABS_849_OK ",
         "GTQT_P35D_BARE_VF_OK ",
         "GTQT_P35D_L3_GATE_OK ",
         "GTQT_P35D_CASTING_OK ",
-        "GTQT_P35D_REMELT_OK ",
+        "GTQT_P35D_REMELT_OK scrap=gtqtcore:enriched_naquadah_alloy ",
         "GTQT_P35D_ME_HATCH_SERVER_OK ",
         "GTQT_P35D_SERVER_RIG_OK ",
     ),
@@ -63,6 +63,7 @@ CONFIG = runner.L3ProbeConfig(
     mod_symbols={
         "meowmel.gtqtcore.api.metallurgy.MetallurgyAlloy": (
             "forMaterial",
+            "matches",
             "isExempt",
             "coldLiters",
             "fallbackEu",
@@ -70,6 +71,20 @@ CONFIG = runner.L3ProbeConfig(
             "HSSE",
             "NAQUADAH_ALLOY",
             "TRINAQUADALLOY",
+            "INCOLOY_MA_956",
+            "HASTELLOY_W",
+            "STELLITE",
+            "SUPER_AUSTENITIC_STAINLESS_STEEL_904_L",
+            "MAR_M_200_STEEL",
+            "MAR_M_200_CE_STEEL",
+            "ABYSSALALLOY",
+            "ENRICHED_NAQUADAH_ALLOY",
+            "HIGH_DURABILITY_COMPOUND_STEEL",
+        ),
+        "meowmel.gtqtcore.api.unification.material.GTQTMaterials": (
+            "EnrichedNaquadahAlloy",
+            "L2RefrigerantCold",
+            "L2RefrigerantHot",
         ),
         "meowmel.gtqtcore.api.recipes.CastingCharge": (
             "of",
